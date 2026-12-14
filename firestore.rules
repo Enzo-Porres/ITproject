@@ -5,7 +5,7 @@ service cloud.firestore {
 
     // UID de la cuenta del dueño: Firebase > Authentication > Users > User UID.
     function esDueno() {
-      return request.auth != null && request.auth.uid in ['PEGAR_ACA_EL_UID'];
+      return request.auth != null && request.auth.uid in ['cgzzqVO0uvVEb904QBiRE9sLDxq2'];
     }
 
     function texto(v, max) { return v is string && v.size() <= max; }

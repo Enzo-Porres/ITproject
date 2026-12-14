@@ -9,7 +9,12 @@ window.TecnicoIT = (() => {
   // Configuración web del proyecto de Firebase (ver GUIA-FIREBASE.md).
   // No es secreta: la seguridad la dan las reglas de firestore.rules.
   // Con null, la página usa los valores iniciales y la app abre en modo de prueba.
-  const firebase = null;
+  const firebase = {
+    apiKey: 'AIzaSyDwCl06rLR-ngj6qWI9kGFOMRAYYJn0JZI',
+    authDomain: 'tecnico-it.firebaseapp.com',
+    projectId: 'tecnico-it',
+    appId: '1:360098961861:web:a8f1f57eadc785632793ac'
+  };
 
   const PC = ['PC de escritorio', 'Notebook', 'PC Gamer'];
   const EQUIPOS = [...PC, 'PS4', 'PS5'];

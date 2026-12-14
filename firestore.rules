@@ -3,9 +3,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // UID de la cuenta del dueño: Firebase > Authentication > Users > User UID.
+    // UID de las cuentas con acceso: Firebase > Authentication > Users > User UID.
     function esDueno() {
-      return request.auth != null && request.auth.uid in ['cgzzqVO0uvVEb904QBiRE9sLDxq2'];
+      return request.auth != null && request.auth.uid in ['cgzzqVO0uvVEb904QBiRE9sLDxq2', 'qxkjiySJDqUcj5U7vE3v9dkdW3t2'];
     }
 
     function texto(v, max) { return v is string && v.size() <= max; }

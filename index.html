@@ -203,6 +203,17 @@
     .error { color: var(--error); font-size: 15px; }
     .error:empty { display: none; }
     fieldset { border: 0; }
+    .modalidades small { display: block; font-size: 14px; color: var(--texto-2); }
+    .ubicacion { display: grid; gap: 22px; }
+    .mapa-cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; font-weight: 600; }
+    .mapa-cabeza .btn { min-height: 44px; padding: 6px 16px; }
+    /* isolation evita que los controles del mapa tapen la cabecera fija */
+    #mapa { height: 340px; isolation: isolate; background: var(--sup-2); border: 1.5px solid var(--control); border-radius: 6px; font: inherit; }
+    #mapa.con-error { border-color: var(--error); }
+    #mapa .leaflet-control-attribution { font-size: 11px; }
+    .pin { color: #0077FF; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .5)); }
+    .mapa-ayuda { color: var(--texto-2); font-size: 15px; }
+    .mapa-ayuda a { color: var(--cian); white-space: nowrap; }
     .modalidades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 7px; }
     .modalidades label { position: relative; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 10px 14px; background: var(--sup-1); border: 1.5px solid var(--control); border-radius: 6px; line-height: 1.25; cursor: pointer; }
     .modalidades label:hover { border-color: var(--cian-2); }
@@ -216,6 +227,9 @@
     .resumen-cabeza h3 { font: 500 16px var(--cuerpo); }
     .resumen-servicio { font: 700 23px/1.2 var(--titulo); margin-top: 6px; }
     .resumen .precio { margin-top: 8px; font-size: 38px; }
+    .desglose { display: grid; gap: 4px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #5A9BE0; }
+    .desglose p { display: flex; justify-content: space-between; gap: 14px; }
+    .desglose span:last-child { text-align: right; font-weight: 600; }
     .resumen-cuerpo { padding: 22px 26px 26px; }
     .resumen dl { display: grid; gap: 9px; }
     .resumen dl div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; }
@@ -513,25 +527,31 @@
             <fieldset class="entero" id="grupo-modalidad" aria-describedby="error-modalidad">
               <legend>Modalidad de atención</legend>
               <div class="modalidades">
-                <label><input type="radio" name="modalidad" value="Retiro y entrega coordinada" required>Retiro y entrega coordinada</label>
-                <label><input type="radio" name="modalidad" value="A domicilio">A domicilio</label>
-                <label><input type="radio" name="modalidad" value="En el taller">En el taller</label>
+                <label><input type="radio" name="modalidad" value="Retiro y entrega coordinada" required><span>Retiro y entrega coordinada<small data-costo="Retiro y entrega coordinada"></small></span></label>
+                <label><input type="radio" name="modalidad" value="A domicilio"><span>A domicilio<small data-costo="A domicilio"></small></span></label>
+                <label><input type="radio" name="modalidad" value="En el taller"><span>En el taller<small data-costo="En el taller"></small></span></label>
               </div>
               <p class="error" id="error-modalidad"></p>
             </fieldset>
-            <div class="campo entero" id="campo-zona" hidden>
-              <label for="zona">Barrio o zona <span class="opcional">(opcional)</span></label>
-              <input id="zona" name="zona" maxlength="120" autocomplete="address-level2">
+            <div class="ubicacion entero" id="campo-zona" hidden>
+              <div class="campo">
+                <label for="zona">Barrio o zona <span class="opcional">(opcional)</span></label>
+                <input id="zona" name="zona" maxlength="120" autocomplete="address-level2" placeholder="Ej.: Sajonia">
+              </div>
+              <div class="campo">
+                <div class="mapa-cabeza">
+                  <span id="titulo-mapa">Ubicación exacta</span>
+                  <button class="btn" id="mi-ubicacion" type="button">Usar mi ubicación actual</button>
+                </div>
+                <div id="mapa" role="group" tabindex="0" aria-labelledby="titulo-mapa" aria-describedby="mapa-ayuda error-ubicacion"></div>
+                <p class="mapa-ayuda" id="mapa-ayuda" aria-live="polite"></p>
+                <p class="error" id="error-ubicacion"></p>
+              </div>
             </div>
-            <div class="campo">
+            <div class="campo entero">
               <label for="nombre">Nombre</label>
               <input id="nombre" name="nombre" maxlength="80" autocomplete="name" required aria-describedby="error-nombre">
               <p class="error" id="error-nombre"></p>
-            </div>
-            <div class="campo">
-              <label for="telefono">Teléfono o WhatsApp</label>
-              <input id="telefono" name="telefono" type="tel" inputmode="tel" maxlength="25" autocomplete="tel" placeholder="09XX XXX XXX" required aria-describedby="error-telefono">
-              <p class="error" id="error-telefono"></p>
             </div>
             <div class="campo">
               <label for="dia">Día preferido <span class="opcional">(opcional)</span></label>
@@ -554,6 +574,10 @@
               <h3 id="titulo-resumen">Resumen del pedido</h3>
               <p class="resumen-servicio" id="r-servicio"></p>
               <p class="precio" id="r-precio"></p>
+              <div class="desglose" id="r-desglose" hidden>
+                <p><span>Servicio</span><span id="r-subtotal"></span></p>
+                <p><span id="r-km">Transporte</span><span id="r-transporte"></span></p>
+              </div>
             </div>
             <div class="resumen-cuerpo">
               <dl id="r-datos"></dl>
@@ -614,7 +638,18 @@
 
       // El interruptor de la página solo cambia lo que se ve en ESE navegador.
       // Con false se quita el interruptor y manda siempre promosActivas.
-      mostrarInterruptor: true
+      mostrarInterruptor: true,
+
+      // Punto de partida para calcular el transporte. En Google Maps: clic derecho
+      // sobre el taller y copiar los dos números.
+      // Con null el transporte queda "A confirmar".
+      taller: { lat: -25.287263, lng: -57.664298 },
+
+      // Transporte: precioBase cubre hasta kmBase; después se suma precioExtra por cada kmExtra (o fracción).
+      transporte: {
+        'Retiro y entrega coordinada': { idaYVuelta: true, kmBase: 8, precioBase: 15000, kmExtra: 4, precioExtra: 5000 },
+        'A domicilio': { idaYVuelta: false, kmBase: 5, precioBase: 15000, kmExtra: 5, precioExtra: 5000 }
+      }
     };
 
     const PC = ['PC de escritorio', 'Notebook', 'PC Gamer'];
@@ -793,6 +828,129 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     };
 
+    /* ---------- Ubicación y transporte ---------- */
+    let punto = null;         // { lat, lng } elegido por el cliente
+    let ruta = null;          // { ida, vuelta, aprox } en km
+    let calculando = false;
+    let mapaFallo = false;
+    let mapa, pin, pedidoRuta = 0;
+
+    const necesitaViaje = (modalidad) => modalidad in CONFIG.transporte;
+    const enlaceMapa = () => `https://maps.google.com/?q=${punto.lat.toFixed(6)},${punto.lng.toFixed(6)}`;
+    const kmTexto = (km) => `${String(km).replace('.', ',')} km`;
+
+    const tarifa = (t, km) => t.precioBase + Math.max(0, Math.ceil((km - t.kmBase) / t.kmExtra)) * t.precioExtra;
+
+    // costo null = todavía no se puede calcular.
+    const calcularTransporte = (modalidad) => {
+      const t = CONFIG.transporte[modalidad];
+      if (!t) return { costo: modalidad ? 0 : null };
+      if (!punto || !ruta) return { costo: null };
+      // Se cobra sobre la misma distancia redondeada que ve el cliente.
+      const km = Math.round((t.idaYVuelta ? ruta.ida + ruta.vuelta : ruta.ida) * 10) / 10;
+      return { costo: tarifa(t, km), km, aprox: ruta.aprox, tramo: t.idaYVuelta ? 'ida y vuelta' : 'ida' };
+    };
+
+    // Distancia por calles; si el servicio no responde, se estima en línea recta con un margen.
+    const SERVIDORES = ['https://routing.openstreetmap.de/routed-car', 'https://router.project-osrm.org'];
+    const medirRuta = async (a, b) => {
+      const puntos = [a, b, a].map((p) => `${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(';');
+      for (const servidor of SERVIDORES) {
+        const corte = new AbortController();
+        const reloj = setTimeout(() => corte.abort(), 6000);
+        try {
+          const resp = await fetch(`${servidor}/route/v1/driving/${puntos}?overview=false`, { signal: corte.signal });
+          const datos = await resp.json();
+          if (datos.code === 'Ok') {
+            const [ida, vuelta] = datos.routes[0].legs.map((l) => l.distance / 1000);
+            return { ida, vuelta, aprox: false };
+          }
+        } catch { /* se prueba el siguiente */ } finally { clearTimeout(reloj); }
+      }
+      const rad = Math.PI / 180;
+      const h = Math.sin((b.lat - a.lat) * rad / 2) ** 2
+        + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin((b.lng - a.lng) * rad / 2) ** 2;
+      const km = 2 * 6371 * Math.asin(Math.sqrt(h)) * 1.3;
+      return { ida: km, vuelta: km, aprox: true };
+    };
+
+    async function fijarPunto(lat, lng, centrar) {
+      punto = { lat, lng };
+      ruta = null;
+      const turno = ++pedidoRuta;
+      if (mapa) {
+        if (pin) pin.setLatLng(punto);
+        else {
+          pin = L.marker(punto, {
+            draggable: true, keyboard: false, alt: 'Ubicación elegida',
+            icon: L.divIcon({ className: 'pin', iconSize: [38, 46], iconAnchor: [19, 45], html: '<svg viewBox="0 0 38 46" width="38" height="46"><path d="M19 45C10 32 3 26 3 17a16 16 0 0 1 32 0c0 9-7 15-16 28z" fill="currentColor" stroke="#fff" stroke-width="2.5"/><circle cx="19" cy="17" r="6" fill="#fff"/></svg>' })
+          }).addTo(mapa);
+          pin.on('dragend', () => { const p = pin.getLatLng().wrap(); fijarPunto(p.lat, p.lng); });
+        }
+        if (centrar) mapa.setView(punto, 16);
+      }
+      mostrarErrores({}, ['ubicacion']);
+      calculando = Boolean(CONFIG.taller);
+      actualizar();
+      if (!CONFIG.taller) return;
+      const medida = await medirRuta(CONFIG.taller, punto);
+      if (turno !== pedidoRuta) return; // el cliente ya movió el pin
+      ruta = medida;
+      calculando = false;
+      actualizar();
+    }
+
+    // El mapa se descarga recién cuando hace falta (Leaflet + OpenStreetMap, sin clave de API).
+    const CDN = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet';
+    const cargar = (etiqueta, datos) => new Promise((ok, mal) => {
+      const el = Object.assign(document.createElement(etiqueta), datos, { crossOrigin: 'anonymous', onload: ok, onerror: mal });
+      document.head.append(el);
+    });
+    let cargaMapa = null;
+    const abrirMapa = () => {
+      cargaMapa ??= Promise.all([
+        cargar('link', { rel: 'stylesheet', integrity: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=', href: `${CDN}.css` }),
+        cargar('script', { integrity: 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=', src: `${CDN}.js` })
+      ]).then(() => {
+        mapa = L.map('mapa', { scrollWheelZoom: false }).setView(punto ?? CONFIG.taller ?? [-25.2867, -57.6333], 13);
+        mapa.attributionControl.setPrefix(false);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(mapa);
+        mapa.on('click', (ev) => { const p = ev.latlng.wrap(); fijarPunto(p.lat, p.lng); });
+        // La rueda del mouse hace zoom solo después de entrar al mapa, para no trabar el scroll.
+        mapa.on('focus', () => mapa.scrollWheelZoom.enable());
+        mapa.on('blur', () => mapa.scrollWheelZoom.disable());
+        $('#mapa').addEventListener('keydown', (ev) => {
+          if (ev.key !== 'Enter' || ev.target !== ev.currentTarget) return;
+          ev.preventDefault();
+          const c = mapa.getCenter().wrap();
+          fijarPunto(c.lat, c.lng);
+        });
+        if (punto) fijarPunto(punto.lat, punto.lng, true);
+      }).catch(() => {
+        // Sin mapa se puede pedir igual: el transporte queda a confirmar.
+        mapaFallo = true;
+        $('#mapa').hidden = true;
+        actualizar();
+      });
+    };
+
+    function actualizarAyudaMapa(p) {
+      const el = $('#mapa-ayuda');
+      let texto = 'Tocá el mapa para marcar el punto exacto. Después podés arrastrar el pin.';
+      if (punto) {
+        texto = calculando ? 'Calculando la distancia…'
+          : p.transporte.km === undefined ? 'Ubicación marcada. Te confirmamos el costo del transporte por WhatsApp.'
+          : `Distancia${p.transporte.aprox ? ' aproximada' : ''}: ${kmTexto(p.transporte.km)} de ${p.transporte.tramo}. Transporte: ${gs(p.transporte.costo)}.`;
+      } else if (mapaFallo) texto = 'No se pudo cargar el mapa. Escribí tu barrio o zona y coordinamos el resto por WhatsApp.';
+      if (el.dataset.texto === texto + (punto ? enlaceMapa() : '')) return;
+      el.dataset.texto = texto + (punto ? enlaceMapa() : '');
+      el.textContent = texto;
+      if (punto) {
+        const a = Object.assign(document.createElement('a'), { href: enlaceMapa(), target: '_blank', rel: 'noopener', textContent: 'Ver en Google Maps' });
+        el.append(' ', a);
+      }
+    }
+
     const leer = () => {
       const f = new FormData(form);
       const v = (n) => String(f.get(n) ?? '').trim();
@@ -802,22 +960,27 @@
         const [a, m, d] = v('dia').split('-').map(Number);
         dia = new Date(a, m - 1, d).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
       }
+      const viaje = necesitaViaje(v('modalidad'));
+      const transporte = calcularTransporte(v('modalidad'));
       return {
+        viaje, transporte,
+        total: servicio && servicio.precio !== null && transporte.costo !== null ? servicio.precio + transporte.costo : null,
+        ubicacion: viaje && punto ? enlaceMapa() : '',
         servicio, equipo: v('equipo'), detalle: v('detalle'), modalidad: v('modalidad'),
-        zona: $('#campo-zona').hidden ? '' : v('zona'),
-        nombre: v('nombre'), telefono: v('telefono'), diaIso: v('dia'),
+        zona: viaje ? v('zona') : '',
+        nombre: v('nombre'), diaIso: v('dia'),
         cuando: [dia, v('horario').toLowerCase()].filter(Boolean).join(', ')
       };
     };
 
     const errores = (p) => {
       const e = {};
-      const digitos = p.telefono.replace(/\D/g, '').length;
       if (!p.servicio) e.servicio = 'Elegí un servicio, plan o promo.';
       if (!p.equipo) e.equipo = 'Elegí el tipo de equipo.';
       if (!p.modalidad) e.modalidad = 'Elegí cómo querés que te atendamos.';
+      if (p.viaje && !punto && !mapaFallo) e.ubicacion = 'Marcá tu ubicación en el mapa.';
+      else if (p.viaje && calculando) e.ubicacion = 'Esperá un momento, estamos calculando el transporte.';
       if (!p.nombre) e.nombre = 'Escribí tu nombre.';
-      if (digitos < 8 || digitos > 15 || /[^\d\s()+.-]/.test(p.telefono)) e.telefono = 'Escribí un número válido, por ejemplo 0981 123 456.';
       if (p.diaIso && p.diaIso < hoy()) e.dia = 'Elegí un día a partir de hoy.';
       return e;
     };
@@ -825,29 +988,34 @@
     const nombreServicio = (s) => s.id === 'combo' ? `${s.nombre}: 2 Mantenimientos Plan Pro`
       : esPromo(s.id) ? `${s.nombre} (Promo de ${CONFIG.temporada})` : s.nombre;
 
+    const textoTransporte = (p) => p.transporte.costo === 0 ? 'Sin costo'
+      : gs(p.transporte.costo) + (p.transporte.aprox ? ' (aprox.)' : '');
+
     const mensaje = (p) => [
       '*NUEVO PEDIDO - TÉCNICO IT*', '',
       `*Servicio:* ${nombreServicio(p.servicio)}`,
       `*Precio:* ${gs(p.servicio.precio)}`,
+      `*Transporte:* ${textoTransporte(p)}`,
+      `*Total:* ${gs(p.total)}`,
       `*Equipo:* ${p.equipo}`,
       p.detalle ? `*Detalle:* ${p.detalle}` : null,
       '',
       `*Modalidad:* ${p.modalidad}`,
       p.zona ? `*Zona:* ${p.zona}` : null,
+      p.ubicacion ? `*Ubicación:* ${p.ubicacion}` : null,
       `*Día y horario:* ${p.cuando || 'A coordinar'}`,
       '',
-      `*Nombre:* ${p.nombre}`,
-      `*Teléfono:* ${p.telefono}`
+      `*Nombre:* ${p.nombre}`
     ].filter((l) => l !== null).join('\n');
 
     const enlace = (p) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(mensaje(p))}`;
 
     const mostrarErrores = (e, campos) => campos.forEach((c) => {
       $(`#error-${c}`).textContent = e[c] ?? '';
-      const control = c === 'modalidad' ? $('#grupo-modalidad') : $(`#${c}`);
-      if (c !== 'modalidad') control.setAttribute('aria-invalid', String(Boolean(e[c])));
+      if (c === 'ubicacion') $('#mapa').classList.toggle('con-error', Boolean(e[c]));
+      else if (c !== 'modalidad') $(`#${c}`).setAttribute('aria-invalid', String(Boolean(e[c])));
     });
-    const CAMPOS = ['servicio', 'equipo', 'modalidad', 'nombre', 'telefono', 'dia'];
+    const CAMPOS = ['servicio', 'equipo', 'modalidad', 'ubicacion', 'nombre', 'dia'];
 
     const estado = (clase, icono, texto) => {
       const el = $('#estado-pedido');
@@ -858,16 +1026,25 @@
     };
 
     function actualizar() {
-      const modalidad = new FormData(form).get('modalidad');
-      $('#campo-zona').hidden = !modalidad || modalidad === 'En el taller';
-
       const p = leer();
+      $('#campo-zona').hidden = !p.viaje;
+      if (p.viaje) abrirMapa();
+      actualizarAyudaMapa(p);
+
       $('#r-servicio').textContent = p.servicio ? nombreServicio(p.servicio) : 'Todavía no elegiste un servicio';
-      $('#r-precio').textContent = p.servicio ? gs(p.servicio.precio) : 'Gs. —';
+      // Mientras falte el transporte se muestra el precio del servicio; después, el total.
+      const conTotal = p.total !== null;
+      $('#r-precio').textContent = !p.servicio ? 'Gs. —' : gs(conTotal ? p.total : p.servicio.precio);
+      $('#r-desglose').hidden = !p.servicio || !p.modalidad;
+      if (p.servicio) $('#r-subtotal').textContent = gs(p.servicio.precio);
+      $('#r-km').textContent = p.transporte.km === undefined ? 'Transporte' : `Transporte (${kmTexto(p.transporte.km)})`;
+      $('#r-transporte').textContent = p.viaje && calculando ? 'Calculando…'
+        : p.viaje && !punto && !mapaFallo ? 'Marcá tu ubicación' : textoTransporte(p);
 
       const filas = [
         ['Equipo', p.equipo], ['Detalle', p.detalle, true], ['Modalidad', p.modalidad], ['Zona', p.zona, true],
-        ['Cuándo', p.cuando || 'A coordinar'], ['Nombre', p.nombre], ['Teléfono', p.telefono]
+        ...(p.viaje ? [['Ubicación', punto ? 'Marcada en el mapa' : '']] : []),
+        ['Cuándo', p.cuando || 'A coordinar'], ['Nombre', p.nombre]
       ].filter(([, valor, opcional]) => valor || !opcional);
       $('#r-datos').replaceChildren(...filas.map(([titulo, valor]) => {
         const fila = document.createElement('div');
@@ -880,7 +1057,7 @@
         return fila;
       }));
 
-      const ETIQUETAS = { servicio: 'servicio', equipo: 'equipo', modalidad: 'modalidad', nombre: 'nombre', telefono: 'teléfono', dia: 'un día válido' };
+      const ETIQUETAS = { servicio: 'servicio', equipo: 'equipo', modalidad: 'modalidad', ubicacion: calculando ? 'cálculo del transporte' : 'ubicación en el mapa', nombre: 'nombre', dia: 'un día válido' };
       const faltan = Object.keys(errores(p)).map((c) => ETIQUETAS[c]);
       if (faltan.length) estado('', '#i-info', `Falta completar: ${faltan.join(', ')}.`);
       else estado('listo', '#i-ok', 'Tu pedido está completo. Ya podés enviarlo.');
@@ -893,7 +1070,7 @@
       mostrarErrores(e, CAMPOS);
       const primero = CAMPOS.find((c) => e[c]);
       if (!primero) return p;
-      const control = primero === 'modalidad' ? $('[name=modalidad]') : $(`#${primero}`);
+      const control = primero === 'modalidad' ? $('[name=modalidad]') : primero === 'ubicacion' ? $('#mapa') : $(`#${primero}`);
       control.focus({ preventScroll: true });
       control.scrollIntoView({ block: 'center' });
       return null;
@@ -944,6 +1121,16 @@
     form.addEventListener('input', alCambiar);
     form.addEventListener('change', alCambiar);
 
+    $('#mi-ubicacion').addEventListener('click', () => {
+      if (!navigator.geolocation) return avisar('Tu navegador no permite ubicarte. Marcá el punto en el mapa.');
+      avisar('Buscando tu ubicación…');
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => { fijarPunto(coords.latitude, coords.longitude, true); avisar('Ubicación marcada. Revisá que el pin esté bien.'); },
+        () => avisar('No pudimos ubicarte. Marcá el punto en el mapa.'),
+        { enableHighAccuracy: true, timeout: 12000 }
+      );
+    });
+
     form.addEventListener('submit', (ev) => {
       ev.preventDefault();
       const p = validar();
@@ -993,6 +1180,10 @@
        Inicio
        ===================================================================== */
     $('#dia').min = hoy();
+    $$('[data-costo]').forEach((el) => {
+      const t = CONFIG.transporte[el.dataset.costo];
+      el.textContent = t ? `Desde ${gs(t.precioBase)}` : 'Sin costo adicional';
+    });
     $('#interruptor-promos').hidden = !CONFIG.mostrarInterruptor;
     $('#ocultar-promos').hidden = !CONFIG.mostrarInterruptor;
     aplicarPromos(CONFIG.mostrarInterruptor ? leerPreferencia() : CONFIG.promosActivas);

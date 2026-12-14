@@ -1,0 +1,14 @@
+{
+  "name": "TÉCNICO IT: administración",
+  "short_name": "Técnico IT",
+  "lang": "es-PY",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050D16",
+  "theme_color": "#050D16",
+  "icons": [
+    { "src": "icono-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

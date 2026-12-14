@@ -76,25 +76,8 @@
     .btn.principal { background: var(--cian); border-color: var(--cian); color: var(--fondo); }
     .btn.principal:hover { background: #7DF2FF; border-color: #7DF2FF; }
 
-    /* ---------- Barra superior e interruptor ---------- */
-    .barra { background: var(--sup-2); padding: 4px var(--margen); font-size: 15px; }
-    .barra .ancho { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-    .barra p { color: var(--texto-2); }
-    .interruptor {
-      display: inline-flex; align-items: center; gap: 10px;
-      min-height: 44px; padding: 0; border: 0; background: none; font-weight: 600; cursor: pointer;
-    }
-    .interruptor .pista {
-      position: relative; width: 46px; height: 26px; flex: none; border-radius: 13px;
-      background: var(--fondo); border: 1.5px solid var(--control); transition: background-color .25s, border-color .25s;
-    }
-    .interruptor .pista::after {
-      content: ""; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%;
-      background: var(--texto-2); transition: transform .25s, background-color .25s;
-    }
-    .interruptor[aria-checked="true"] .pista { background: var(--cian); border-color: var(--cian); }
-    .interruptor[aria-checked="true"] .pista::after { transform: translateX(20px); background: var(--fondo); }
-    .interruptor .estado { width: 2.2em; text-align: left; }
+    /* ---------- Barra superior ---------- */
+    .barra { background: var(--sup-2); padding: 9px var(--margen); font-size: 15px; color: var(--texto-2); }
 
     /* ---------- Encabezado ---------- */
     .cabecera { position: sticky; top: 0; z-index: 20; background: var(--fondo); border-bottom: 1px solid var(--linea); padding: 10px var(--margen); }
@@ -142,8 +125,8 @@
     @keyframes titilar { 50% { opacity: .35; } }
     .promos-titulo { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px; padding-top: 18px; }
     .promos .intro { color: #D3E6F5; }
-    .lista-promos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 36px; }
-    .promo { display: flex; flex-direction: column; background: var(--sup-1); border-radius: 10px; overflow: hidden; }
+    .lista-promos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 22px; margin-top: 36px; }
+    .promo { display: flex; flex-direction: column; width: 100%; max-width: 600px; background: var(--sup-1); border-radius: 10px; overflow: hidden; }
     .promo .dibujo { height: 170px; background: linear-gradient(160deg, #0D4C80, #0B2136); }
     .promo .dibujo svg { width: 100%; height: 100%; }
     .promo .contenido { display: flex; flex-direction: column; flex: 1; padding: 24px; }
@@ -158,8 +141,9 @@
     /* Viñeta tipo pista de circuito */
     .incluye li::before { content: ""; position: absolute; left: 0; top: .5em; width: 9px; height: 9px; border: 2px solid var(--cian); border-radius: 50%; }
     .incluye li::after { content: ""; position: absolute; left: 9px; top: calc(.5em + 3.5px); width: 9px; height: 2px; background: var(--cian); }
-    .lista-planes { display: grid; grid-template-columns: 1fr 1.12fr 1fr; gap: 22px; align-items: center; margin-top: 44px; }
-    .plan { position: relative; display: flex; flex-direction: column; padding: 30px 26px 26px; background: var(--linea); clip-path: polygon(0 0, calc(100% - var(--corte)) 0, 100% var(--corte), 100% 100%, var(--corte) 100%, 0 calc(100% - var(--corte))); }
+    .lista-planes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 22px; align-items: center; margin-top: 44px; }
+    .lista-planes.de-tres { grid-template-columns: 1fr 1.12fr 1fr; }
+    .plan { position: relative; width: 100%; max-width: 640px; display: flex; flex-direction: column; padding: 30px 26px 26px; background: var(--linea); clip-path: polygon(0 0, calc(100% - var(--corte)) 0, 100% var(--corte), 100% 100%, var(--corte) 100%, 0 calc(100% - var(--corte))); }
     .plan::before { content: ""; position: absolute; z-index: 0; inset: 1.5px; background: var(--sup-1); clip-path: inherit; }
     .plan > * { position: relative; }
     .plan h3 { font-size: 25px; margin-bottom: 12px; }
@@ -246,6 +230,7 @@
     @keyframes aparecer { from { opacity: 0; transform: translateY(8px); } }
     .resumen .btn { width: 100%; padding-inline: 10px; }
     .resumen .btn + .btn { margin-top: 10px; }
+    .privacidad { margin-top: 14px; font-size: 14px; color: var(--texto-2); }
 
     /* ---------- Pie ---------- */
     footer { background: #003E86; padding: clamp(48px, 6vw, 80px) var(--margen) 28px; }
@@ -269,7 +254,8 @@
 
     /* ---------- Adaptación a pantallas ---------- */
     @media (max-width: 1000px) {
-      .lista-promos, .lista-planes { grid-template-columns: minmax(0, 1fr); }
+      .lista-promos, .lista-planes, .lista-planes.de-tres { grid-template-columns: minmax(0, 1fr); }
+      .promo, .plan { max-width: none; }
       .promo { display: grid; grid-template-columns: 34% 1fr; }
       .promo .dibujo { height: 100%; }
       .plan.destacado { order: -1; }
@@ -293,8 +279,7 @@
       .pie { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 600px) {
-      .barra p { display: none; }
-      .barra .interruptor { width: 100%; justify-content: center; }
+      .barra { text-align: center; }
       .cabecera .btn { display: none; }
       .placa .rotulos { display: none; }
       .acciones .btn { width: 100%; }
@@ -343,17 +328,7 @@
 
   <a class="saltar" href="#pedido">Ir al formulario de pedido</a>
 
-  <!-- ========== Barra superior: control de promos ========== -->
-  <div class="barra" id="barra-promos">
-    <div class="ancho">
-      <p>Entrega rápida en el día y garantía</p>
-      <button class="interruptor" id="interruptor-promos" type="button" role="switch" aria-checked="true" aria-controls="promos">
-        Promos de Temporada
-        <span class="pista" aria-hidden="true"></span>
-        <span class="estado" aria-hidden="true">ON</span>
-      </button>
-    </div>
-  </div>
+  <div class="barra"><p class="ancho" id="aviso">Entrega rápida en el día y garantía</p></div>
 
   <header class="cabecera">
     <div class="ancho">
@@ -384,8 +359,8 @@
             <svg class="icono" aria-hidden="true"><use href="#i-copo"/></svg>
             <span>Promos de <span data-temporada>Diciembre</span> disponibles</span>
           </a>
-          <h1>Mantenimiento para tu PC, notebook o consola</h1>
-          <p class="intro">Limpieza interna, pasta térmica y optimización para que tu equipo trabaje a buena temperatura. Elegís el plan y coordinamos por WhatsApp.</p>
+          <h1 id="titulo">Mantenimiento para tu PC, notebook o consola</h1>
+          <p class="intro" id="intro">Limpieza interna, pasta térmica y optimización para que tu equipo trabaje a buena temperatura. Elegís el plan y coordinamos por WhatsApp.</p>
           <div class="acciones">
             <a class="btn principal" href="#pedido">Hacer un pedido</a>
             <a class="btn" href="#planes">Ver planes y precios</a>
@@ -464,7 +439,7 @@
       </div>
     </section>
 
-    <!-- ========== Promos de temporada (se muestran u ocultan con el interruptor) ========== -->
+    <!-- ========== Promos de temporada (el dueño las muestra u oculta desde su app) ========== -->
     <div class="plegable" id="promos">
       <div>
         <section class="promos banda" aria-labelledby="titulo-promos">
@@ -473,9 +448,8 @@
             <div class="promos-titulo">
               <div>
                 <h2 id="titulo-promos">Promos de <span data-temporada>Diciembre</span></h2>
-                <p class="intro">Precios especiales de temporada para PS4, PS5 y para dos equipos juntos.</p>
+                <p class="intro" id="intro-promos">Precios especiales de temporada para PS4, PS5 y para dos equipos juntos.</p>
               </div>
-              <button class="btn" id="ocultar-promos" type="button">Ocultar promos</button>
             </div>
             <div class="lista-promos" id="lista-promos"></div>
           </div>
@@ -487,7 +461,7 @@
     <section class="banda" id="planes" aria-labelledby="titulo-planes">
       <div class="ancho">
         <h2 id="titulo-planes">Planes para PC y notebook</h2>
-        <p class="intro">Tres niveles de mantenimiento, según lo que necesita tu equipo.</p>
+        <p class="intro">Elegí el nivel de mantenimiento que necesita tu equipo.</p>
         <div class="lista-planes" id="lista-planes"></div>
       </div>
     </section>
@@ -595,6 +569,7 @@
               </div>
               <button class="btn principal" id="enviar" type="submit"><svg class="icono" aria-hidden="true"><use href="#i-whatsapp"/></svg>Enviar pedido por WhatsApp</button>
               <button class="btn" id="copiar" type="button"><svg class="icono" aria-hidden="true"><use href="#i-copiar"/></svg><span>Copiar resumen del pedido</span></button>
+              <p class="privacidad" id="privacidad" hidden>Al enviar, guardamos los datos del pedido para poder atenderte.</p>
             </div>
           </aside>
         </form>
@@ -611,8 +586,8 @@
           <p>Entrega rápida en el día y garantía en los trabajos. Contanos qué equipo tenés y qué le pasa.</p>
         </div>
         <div class="contacto">
-          <a href="https://wa.me/595992596451" target="_blank" rel="noopener"><svg class="icono" aria-hidden="true"><use href="#i-whatsapp"/></svg>+595 992 596 451</a>
-          <a href="https://www.instagram.com/tecnicoit.py/" target="_blank" rel="noopener"><svg class="icono" aria-hidden="true"><use href="#i-instagram"/></svg>@tecnicoit.py</a>
+          <a id="pie-whatsapp" href="https://wa.me/595992596451" target="_blank" rel="noopener"><svg class="icono" aria-hidden="true"><use href="#i-whatsapp"/></svg><span>+595 992 596 451</span></a>
+          <a id="pie-instagram" href="https://www.instagram.com/tecnicoit.py/" target="_blank" rel="noopener"><svg class="icono" aria-hidden="true"><use href="#i-instagram"/></svg><span>@tecnicoit.py</span></a>
         </div>
       </div>
       <div class="firma">
@@ -628,74 +603,22 @@
   <div class="toast" id="toast" role="status"></div>
   <noscript><p>Para ver los precios y armar tu pedido activá JavaScript, o escribinos por WhatsApp al +595 992 596 451.</p></noscript>
 
+  <script src="datos.js"></script>
   <script>
   {
     'use strict';
 
-    /* =====================================================================
-       CONFIGURACIÓN: lo único que hay que tocar para el día a día
-       ===================================================================== */
-    const CONFIG = {
-      whatsapp: '595992596451',
+    /* Los precios, promos y tarifas están en datos.js y se editan desde la app del dueño (admin/). */
+    const { EQUIPOS, gs, escapar, tarifa } = TecnicoIT;
+    let datos = TecnicoIT.normalizar(null);
+    let planes = [];
+    let promos = [];
 
-      // Nombre de la temporada: aparece en los títulos, avisos y pedidos.
-      temporada: 'Diciembre',
-
-      // Estado de las promos para TODOS los visitantes: true = visibles, false = ocultas.
-      promosActivas: true,
-
-      // El interruptor de la página solo cambia lo que se ve en ESE navegador.
-      // Con false se quita el interruptor y manda siempre promosActivas.
-      mostrarInterruptor: true,
-
-      // Punto de partida para calcular el transporte. En Google Maps: clic derecho
-      // sobre el taller y copiar los dos números.
-      // Con null el transporte queda "A confirmar".
-      taller: { lat: -25.287263, lng: -57.664298 },
-
-      // Distancia máxima de ida, en km, para retiro y domicilio. Con null no hay límite.
-      kmMaximo: 20,
-
-      // Transporte: precioBase cubre hasta kmBase; después se suma precioExtra por cada kmExtra (o fracción).
-      transporte: {
-        'Retiro y entrega coordinada': { idaYVuelta: true, kmBase: 8, precioBase: 15000, kmExtra: 4, precioExtra: 5000 },
-        'A domicilio': { idaYVuelta: false, kmBase: 5, precioBase: 15000, kmExtra: 5, precioExtra: 5000 }
-      }
-    };
-
-    const PC = ['PC de escritorio', 'Notebook', 'PC Gamer'];
-    const EQUIPOS = [...PC, 'PS4', 'PS5'];
-
-    const PLANES = [
-      {
-        id: 'esencial', nombre: 'PLAN ESENCIAL', precio: 100000, equipos: PC,
-        incluye: ['Limpieza interna de polvo y coolers', 'Cambio de pasta térmica estándar', 'Revisión general de funcionamiento']
-      },
-      {
-        id: 'pro', nombre: 'PLAN PRO / GAMER', precio: 160000, equipos: PC, destacado: true,
-        incluye: ['Limpieza física profunda (desarme completo)', 'Pasta térmica Arctic MX-4 en CPU y GPU', 'Optimización de BIOS, Windows y reducción de lag', 'Pruebas de temperatura antes y después']
-      },
-      {
-        id: 'full', nombre: 'PLAN FULL + UPGRADE', precio: 220000, equipos: PC,
-        incluye: ['Todo lo del Plan Pro (Arctic MX-4 + Tuning)', 'Instalación limpia de Windows + programas esenciales', 'Mano de obra incluida para instalar SSD o RAM (consultar stock de piezas disponibles)']
-      }
-    ];
-
-    const PROMOS = [
-      {
-        id: 'ps4', nombre: 'PS4 FULL', antes: 150000, precio: 130000, equipos: ['PS4'], dibujo: 'ps4',
-        incluye: ['Limpieza profunda interna', 'Pasta térmica Arctic MX-4', 'Revisión de pads y lectora']
-      },
-      {
-        id: 'ps5', nombre: 'PS5 FULL', antes: 350000, precio: 280000, equipos: ['PS5'], dibujo: 'ps5',
-        incluye: ['Desarme y limpieza total', 'Metal Líquido Conductonaut', 'Control térmico y ruido']
-      },
-      {
-        id: 'combo', nombre: `Combo Promo ${CONFIG.temporada}`, precio: 290000, equipos: PC, dibujo: 'combo',
-        subtitulo: '2 Mantenimientos Plan Pro',
-        incluye: ['Limpieza en cada equipo', 'Pasta térmica Arctic MX-4 en cada equipo', 'Tuning + testeo en cada equipo']
-      }
-    ];
+    // Modalidades que necesitan transporte, con su tarifa.
+    const viajes = () => ({
+      'Retiro y entrega coordinada': { idaYVuelta: true, ...datos.transporte.retiro },
+      'A domicilio': { idaYVuelta: false, ...datos.transporte.domicilio }
+    });
 
     // Opción sin precio fijo para lo que no entra en un plan (por ejemplo, consolas fuera de temporada).
     const CONSULTA = { id: 'consulta', nombre: 'Consulta o presupuesto', precio: null, equipos: EQUIPOS };
@@ -705,9 +628,8 @@
        ===================================================================== */
     const $ = (sel) => document.querySelector(sel);
     const $$ = (sel) => [...document.querySelectorAll(sel)];
-    const gs = (n) => n === null ? 'A confirmar' : 'Gs. ' + String(n).replace(/\B(?=(\d{3})+$)/g, '.');
-    const buscar = (id) => [...PLANES, ...PROMOS, CONSULTA].find((s) => s.id === id);
-    const esPromo = (id) => PROMOS.some((p) => p.id === id);
+    const buscar = (id) => [...planes, ...promos, CONSULTA].find((s) => s.id === id);
+    const esPromo = (id) => promos.some((p) => p.id === id);
 
     let relojToast;
     const avisar = (texto) => {
@@ -720,7 +642,7 @@
     /* =====================================================================
        Tarjetas
        ===================================================================== */
-    const lista = (items) => `<ul class="incluye">${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
+    const lista = (items) => `<ul class="incluye">${items.map((i) => `<li>${escapar(i)}</li>`).join('')}</ul>`;
 
     const torre = (x, color) => `
       <path d="M${x + 8} 30h84v126h-84z" fill="#03101B"/><path d="M${x} 22h84v126h-84z" fill="#1A4A6B"/>
@@ -737,75 +659,105 @@
         <path d="M138 26h44l6 124h-56z" fill="#071521"/><path d="M144 26h4l-3 124h-5zM174 26h4l4 124h-5z" fill="#00E5FF"/>
         <path d="M146 12c-26 6-30 24-28 62l4 80c10 2 18 0 20-4l-2-78c0-30 2-46 6-60z" fill="url(#g-blanco)"/>
         <path d="M176 12c26 6 30 24 28 62l-4 80c-10 2-18 0-20-4l2-78c0-30-2-46-6-60z" fill="#9DBDD3"/>`,
-      combo: torre(66, '#00E5FF') + torre(170, '#3D9BFF')
+      combo: torre(66, '#00E5FF') + torre(170, '#3D9BFF'),
+      pc: torre(118, '#00E5FF'),
+      notebook: `<path d="M92 34h136a6 6 0 0 1 6 6v84H86V40a6 6 0 0 1 6-6z" fill="#1A4A6B"/><path d="M96 44h128v74H96z" fill="#04111D"/>
+        <path d="M96 118l44-74h40l-44 74z" fill="#0D4C80"/><path d="M64 126h192l14 16a5 5 0 0 1-4 6H54a5 5 0 0 1-4-6z" fill="#5E8CAB"/><path d="M50 142h220l-4 6H54z" fill="#041422"/><path d="M134 128h52l3 8h-58z" fill="#1D4460"/><path d="M96 44h128v3H96z" fill="#00E5FF"/>`
     };
 
-    $('#lista-planes').innerHTML = PLANES.map((p) => `
-      <article class="plan ${p.destacado ? 'destacado' : ''}">
-        ${p.destacado ? '<p class="cinta">★ Destacado: el más elegido</p>' : ''}
-        <h3>${p.nombre}</h3>
-        <p class="precio">${gs(p.precio)}</p>
-        ${lista(p.incluye)}
-        <button class="btn ${p.destacado ? 'principal' : ''}" type="button" data-pedir="${p.id}" aria-label="Pedir este plan: ${p.nombre}">Pedir este plan</button>
-      </article>`).join('');
-
-    $('#lista-promos').innerHTML = PROMOS.map((p) => `
-      <article class="promo">
-        <div class="dibujo"><svg viewBox="0 0 320 170" aria-hidden="true">${DIBUJOS[p.dibujo]}</svg></div>
-        <div class="contenido">
-          <h3>${p.nombre}</h3>
-          <p class="antes">${p.antes ? `Antes <s>${gs(p.antes)}</s>` : p.subtitulo}</p>
+    const pintarTarjetas = () => {
+      $('#lista-planes').classList.toggle('de-tres', planes.length === 3);
+      $('#lista-planes').innerHTML = planes.map((p) => `
+        <article class="plan ${p.destacado ? 'destacado' : ''}">
+          ${p.destacado ? '<p class="cinta">★ Destacado: el más elegido</p>' : ''}
+          <h3>${escapar(p.nombre)}</h3>
           <p class="precio">${gs(p.precio)}</p>
-          ${p.antes ? `<p class="ahorro">Ahorrás ${gs(p.antes - p.precio)}</p>` : '<p class="ahorro">Precio por los 2 equipos</p>'}
           ${lista(p.incluye)}
-          <button class="btn principal" type="button" data-pedir="${p.id}" aria-label="Aprovechar promo: ${p.nombre}">Aprovechar promo</button>
-        </div>
-      </article>`).join('');
+          <button class="btn ${p.destacado ? 'principal' : ''}" type="button" data-pedir="${escapar(p.id)}" aria-label="Pedir este plan: ${escapar(p.nombre)}">Pedir este plan</button>
+        </article>`).join('');
+
+      $('#lista-promos').innerHTML = promos.map((p) => {
+        const etiqueta = p.nota || (p.antes > p.precio ? `Ahorrás ${gs(p.antes - p.precio)}` : '');
+        return `
+        <article class="promo">
+          <div class="dibujo"><svg viewBox="0 0 320 170" aria-hidden="true">${DIBUJOS[p.dibujo] ?? DIBUJOS.pc}</svg></div>
+          <div class="contenido">
+            <h3>${escapar(p.nombre)}</h3>
+            ${p.detalle ? `<p class="antes">${escapar(p.detalle)}</p>` : ''}
+            ${p.antes ? `<p class="antes">Antes <s>${gs(p.antes)}</s></p>` : ''}
+            <p class="precio">${gs(p.precio)}</p>
+            ${etiqueta ? `<p class="ahorro">${escapar(etiqueta)}</p>` : ''}
+            ${lista(p.incluye)}
+            <button class="btn principal" type="button" data-pedir="${escapar(p.id)}" aria-label="Aprovechar promo: ${escapar(p.nombre)}">Aprovechar promo</button>
+          </div>
+        </article>`;
+      }).join('');
+    };
 
     // Guirnalda de luces: se repite hasta cubrir pantallas anchas.
     const foco = (x, y, color, clase) => `<path d="M${x - 4} ${y}h8v6h-8z" fill="#021428"/><path class="foco ${clase}" d="M${x - 5} ${y + 6}h10c5 8 1 16-5 18-6-2-10-10-5-18z" fill="${color}"/>`;
     $('#luces').innerHTML = `<svg viewBox="0 0 180 62"><path d="M0 2q90 46 180 0" fill="none" stroke="#021428" stroke-width="3"/>${foco(28, 13, '#00E5FF', 'a')}${foco(90, 24, '#FFFFFF', 'b')}${foco(152, 13, '#5CB0FF', 'c')}</svg>`.repeat(22);
 
-    $$('[data-temporada]').forEach((el) => { el.textContent = CONFIG.temporada; });
     $('#anio').textContent = new Date().getFullYear();
 
     /* =====================================================================
-       Interruptor de promos de temporada
+       Datos del negocio: los iniciales primero, los publicados por el dueño después
        ===================================================================== */
-    const CLAVE = 'tecnicoit.promos';
-    let promosVisibles = CONFIG.promosActivas;
+    let datosTexto = '';
+    const telefono = (n) => n.startsWith('595') && n.length === 12 ? `+595 ${n.slice(3, 6)} ${n.slice(6, 9)} ${n.slice(9)}` : `+${n}`;
 
-    // Se guarda junto al valor de CONFIG: si el dueño lo cambia, la preferencia vieja deja de valer.
-    const leerPreferencia = () => {
-      try {
-        const g = JSON.parse(localStorage.getItem(CLAVE));
-        if (g && g.config === CONFIG.promosActivas && typeof g.visible === 'boolean') return g.visible;
-      } catch { /* almacenamiento no disponible */ }
-      return CONFIG.promosActivas;
-    };
-    const guardarPreferencia = () => {
-      try { localStorage.setItem(CLAVE, JSON.stringify({ config: CONFIG.promosActivas, visible: promosVisibles })); } catch { /* sin almacenamiento */ }
-    };
+    const aplicarDatos = (nuevos) => {
+      const texto = JSON.stringify(nuevos);
+      if (texto === datosTexto) return;
+      const tallerPrevio = JSON.stringify(datos.negocio.taller);
+      const primeraVez = !datosTexto;
+      datosTexto = texto;
+      datos = nuevos;
+      const { negocio } = datos;
+      planes = datos.planes.filter((p) => p.visible !== false);
+      promos = datos.promos.activas ? datos.promos.lista.filter((p) => p.visible !== false) : [];
 
-    const aplicarPromos = (visible) => {
-      promosVisibles = visible;
-      $('#promos').classList.toggle('cerrada', !visible);
-      $('#promos').inert = !visible;
-      $('#interruptor-promos').setAttribute('aria-checked', String(visible));
-      $('#interruptor-promos .estado').textContent = visible ? 'ON' : 'OFF';
-      $$('[data-solo-promos]').forEach((el) => { el.hidden = !visible; });
-      const quitada = !visible && esPromo($('#servicio').value);
+      const hayPromos = promos.length > 0;
+      $('#promos').classList.toggle('cerrada', !hayPromos);
+      $('#promos').inert = !hayPromos;
+      $$('[data-solo-promos]').forEach((el) => { el.hidden = !hayPromos; });
+      $('#planes').hidden = !planes.length;
+      $$('[href="#planes"]').forEach((el) => { el.hidden = !planes.length; });
+      $$('[data-temporada]').forEach((el) => { el.textContent = datos.promos.temporada; });
+      $('#intro-promos').textContent = datos.promos.intro;
+      $('#aviso').textContent = negocio.aviso;
+      $('#titulo').textContent = negocio.titulo;
+      $('#intro').textContent = negocio.intro;
+      $('#pie-whatsapp').href = `https://wa.me/${negocio.whatsapp}`;
+      $('#pie-whatsapp span').textContent = telefono(negocio.whatsapp);
+      $('#pie-instagram').href = `https://www.instagram.com/${encodeURIComponent(negocio.instagram)}/`;
+      $('#pie-instagram span').textContent = `@${negocio.instagram}`;
+      $$('[data-costo]').forEach((el) => {
+        const t = viajes()[el.dataset.costo];
+        el.textContent = t ? `Desde ${gs(t.precioBase)}` : 'Sin costo adicional';
+      });
+
+      const elegido = $('#servicio').value;
+      pintarTarjetas();
       cargarServicios();
       cargarEquipos();
-      actualizar();
-      return quitada;
+      if (!primeraVez && punto && tallerPrevio !== JSON.stringify(negocio.taller)) fijarPunto(punto.lat, punto.lng);
+      else actualizar();
+      if (elegido && !$('#servicio').value) avisar('Ese servicio ya no está disponible. Elegí otro para tu pedido.');
     };
 
-    const alternarPromos = () => {
-      const quitada = aplicarPromos(!promosVisibles);
-      guardarPreferencia();
-      avisar(promosVisibles ? `Promos de ${CONFIG.temporada} visibles`
-        : quitada ? 'Promos ocultas. Elegí otro servicio para tu pedido.' : `Promos de ${CONFIG.temporada} ocultas`);
+    // Se guarda la última versión para abrir directo con los precios vigentes.
+    const CLAVE = 'tecnicoit.datos';
+    const leerGuardados = () => {
+      try { return TecnicoIT.firebase && JSON.parse(localStorage.getItem(CLAVE)); } catch { return null; }
+    };
+    const actualizarDatos = async () => {
+      if (!TecnicoIT.firebase) return;
+      try {
+        const publicados = TecnicoIT.normalizar(await TecnicoIT.leerPublicado());
+        aplicarDatos(publicados);
+        try { localStorage.setItem(CLAVE, JSON.stringify(publicados)); } catch { /* sin almacenamiento */ }
+      } catch (error) { console.warn('No se pudieron leer los datos publicados:', error); }
     };
 
     /* =====================================================================
@@ -816,10 +768,10 @@
     function cargarServicios() {
       const sel = $('#servicio');
       const previo = sel.value;
-      const opcion = (s) => `<option value="${s.id}">${s.nombre} — ${gs(s.precio)}</option>`;
+      const opcion = (s) => `<option value="${escapar(s.id)}">${escapar(s.nombre)} — ${gs(s.precio)}</option>`;
       sel.innerHTML = '<option value="">Elegí una opción</option>'
-        + (promosVisibles ? `<optgroup label="Promos de ${CONFIG.temporada}">${PROMOS.map(opcion).join('')}</optgroup>` : '')
-        + `<optgroup label="Planes PC / Notebook">${PLANES.map(opcion).join('')}</optgroup>`
+        + (promos.length ? `<optgroup label="Promos de ${escapar(datos.promos.temporada)}">${promos.map(opcion).join('')}</optgroup>` : '')
+        + (planes.length ? `<optgroup label="Planes">${planes.map(opcion).join('')}</optgroup>` : '')
         + `<optgroup label="Otros">${opcion(CONSULTA)}</optgroup>`;
       sel.value = previo;
       if (sel.selectedIndex < 0) sel.value = '';
@@ -830,7 +782,7 @@
       const sel = $('#equipo');
       const previo = sel.value;
       const opciones = buscar($('#servicio').value)?.equipos ?? EQUIPOS;
-      sel.innerHTML = '<option value="">Elegí una opción</option>' + opciones.map((e) => `<option>${e}</option>`).join('');
+      sel.innerHTML = '<option value="">Elegí una opción</option>' + opciones.map((e) => `<option>${escapar(e)}</option>`).join('');
       sel.value = opciones.length === 1 ? opciones[0] : opciones.includes(previo) ? previo : '';
     }
 
@@ -846,19 +798,17 @@
     let mapaFallo = false;
     let mapa, pin, pedidoRuta = 0;
 
-    const necesitaViaje = (modalidad) => modalidad in CONFIG.transporte;
+    const necesitaViaje = (modalidad) => modalidad in viajes();
     const enlaceMapa = () => `https://maps.google.com/?q=${punto.lat.toFixed(6)},${punto.lng.toFixed(6)}`;
     const kmTexto = (km) => `${String(km).replace('.', ',')} km`;
 
-    const tarifa = (t, km) => t.precioBase + Math.max(0, Math.ceil((km - t.kmBase) / t.kmExtra)) * t.precioExtra;
-
     // costo null = todavía no se puede calcular.
     const calcularTransporte = (modalidad) => {
-      const t = CONFIG.transporte[modalidad];
+      const t = viajes()[modalidad];
       if (!t) return { costo: modalidad ? 0 : null };
       if (!punto || !ruta) return { costo: null };
       const ida = Math.round(ruta.ida * 10) / 10;
-      if (CONFIG.kmMaximo !== null && ida > CONFIG.kmMaximo) return { costo: null, lejos: true, km: ida, aprox: ruta.aprox, tramo: 'ida' };
+      if (datos.transporte.kmMaximo !== null && ida > datos.transporte.kmMaximo) return { costo: null, lejos: true, km: ida, aprox: ruta.aprox, tramo: 'ida' };
       // Se cobra sobre la misma distancia redondeada que ve el cliente.
       const km = Math.round((t.idaYVuelta ? ruta.ida + ruta.vuelta : ruta.ida) * 10) / 10;
       return { costo: tarifa(t, km), km, aprox: ruta.aprox, tramo: t.idaYVuelta ? 'ida y vuelta' : 'ida' };
@@ -903,10 +853,10 @@
         if (centrar) mapa.setView(punto, 16);
       }
       mostrarErrores({}, ['ubicacion']);
-      calculando = Boolean(CONFIG.taller);
+      calculando = Boolean(datos.negocio.taller);
       actualizar();
-      if (!CONFIG.taller) return;
-      const medida = await medirRuta(CONFIG.taller, punto);
+      if (!datos.negocio.taller) return;
+      const medida = await medirRuta(datos.negocio.taller, punto);
       if (turno !== pedidoRuta) return; // el cliente ya movió el pin
       ruta = medida;
       calculando = false;
@@ -925,7 +875,7 @@
         cargar('link', { rel: 'stylesheet', integrity: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=', href: `${CDN}.css` }),
         cargar('script', { integrity: 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=', src: `${CDN}.js` })
       ]).then(() => {
-        mapa = L.map('mapa', { scrollWheelZoom: false }).setView(punto ?? CONFIG.taller ?? [-25.2867, -57.6333], 13);
+        mapa = L.map('mapa', { scrollWheelZoom: false }).setView(punto ?? datos.negocio.taller ?? [-25.2867, -57.6333], 13);
         mapa.attributionControl.setPrefix(false);
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(mapa);
         mapa.on('click', (ev) => { const p = ev.latlng.wrap(); fijarPunto(p.lat, p.lng); });
@@ -952,7 +902,7 @@
       $('#fuera-zona').hidden = !(p.viaje && p.transporte.lejos);
       if (p.transporte.lejos) $('#consultar-zona').href = enlaceConsulta(p);
       let texto = 'Tocá el mapa para marcar el punto exacto. Después podés arrastrar el pin.'
-        + (CONFIG.kmMaximo !== null ? ` Llegamos hasta ${kmTexto(CONFIG.kmMaximo)} del taller.` : '');
+        + (datos.transporte.kmMaximo !== null ? ` Llegamos hasta ${kmTexto(datos.transporte.kmMaximo)} del taller.` : '');
       if (punto) {
         texto = calculando ? 'Calculando la distancia…'
           : p.transporte.km === undefined ? 'Ubicación marcada. Te confirmamos el costo del transporte por WhatsApp.'
@@ -1002,8 +952,8 @@
       return e;
     };
 
-    const nombreServicio = (s) => s.id === 'combo' ? `${s.nombre}: 2 Mantenimientos Plan Pro`
-      : esPromo(s.id) ? `${s.nombre} (Promo de ${CONFIG.temporada})` : s.nombre;
+    const nombreServicio = (s) => s.detalle ? `${s.nombre}: ${s.detalle}`
+      : esPromo(s.id) ? `${s.nombre} (Promo de ${datos.promos.temporada})` : s.nombre;
 
     const textoTransporte = (p) => p.transporte.costo === 0 ? 'Sin costo'
       : gs(p.transporte.costo) + (p.transporte.aprox ? ' (aprox.)' : '');
@@ -1025,9 +975,9 @@
       `*Nombre:* ${p.nombre}`
     ].filter((l) => l !== null).join('\n');
 
-    const enlace = (p) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(mensaje(p))}`;
+    const enlace = (p) => `https://wa.me/${datos.negocio.whatsapp}?text=${encodeURIComponent(mensaje(p))}`;
 
-    const enlaceConsulta = (p) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent([
+    const enlaceConsulta = (p) => `https://wa.me/${datos.negocio.whatsapp}?text=${encodeURIComponent([
       'Hola, quiero consultar si pueden atenderme fuera de la zona habitual.', '',
       p.servicio ? `*Servicio:* ${nombreServicio(p.servicio)}` : null,
       `*Modalidad:* ${p.modalidad}`,
@@ -1083,7 +1033,7 @@
         return fila;
       }));
 
-      const ETIQUETAS = { servicio: 'servicio', equipo: 'equipo', modalidad: 'modalidad', ubicacion: calculando ? 'cálculo del transporte' : p.transporte.lejos ? `ubicación dentro de los ${kmTexto(CONFIG.kmMaximo)}` : 'ubicación en el mapa', nombre: 'nombre', dia: 'un día válido' };
+      const ETIQUETAS = { servicio: 'servicio', equipo: 'equipo', modalidad: 'modalidad', ubicacion: calculando ? 'cálculo del transporte' : p.transporte.lejos ? `ubicación dentro de los ${kmTexto(datos.transporte.kmMaximo)}` : 'ubicación en el mapa', nombre: 'nombre', dia: 'un día válido' };
       const faltan = Object.keys(errores(p)).map((c) => ETIQUETAS[c]);
       if (faltan.length) estado('', '#i-info', `Falta completar: ${faltan.join(', ')}.`);
       else estado('listo', '#i-ok', 'Tu pedido está completo. Ya podés enviarlo.');
@@ -1118,12 +1068,6 @@
     /* =====================================================================
        Eventos
        ===================================================================== */
-    $('#interruptor-promos').addEventListener('click', alternarPromos);
-    $('#ocultar-promos').addEventListener('click', () => {
-      alternarPromos();
-      $('#interruptor-promos').focus({ preventScroll: true });
-    });
-
     document.addEventListener('click', (ev) => {
       const boton = ev.target.closest('[data-pedir]');
       if (!boton) return;
@@ -1168,9 +1112,30 @@
       ev.preventDefault();
       const p = validar();
       if (!p) return;
+      registrarPedido(p);
       window.open(enlace(p), '_blank', 'noopener');
       confirmar(p, 'Tu pedido quedó listo para enviarse. Tocá «Enviar» en WhatsApp para terminar.');
     });
+
+    // Copia del pedido para la app del dueño. Si falla, el pedido igual sale por WhatsApp.
+    let ultimoPedido = '';
+    function registrarPedido(p) {
+      if (!TecnicoIT.firebase) return;
+      const pedido = {
+        servicio: nombreServicio(p.servicio), precio: p.servicio.precio,
+        transporte: p.transporte.costo, aprox: Boolean(p.transporte.aprox), total: p.total, km: p.transporte.km ?? null,
+        equipo: p.equipo, detalle: p.detalle, modalidad: p.modalidad, zona: p.zona, ubicacion: p.ubicacion,
+        cuando: p.cuando || 'A coordinar', nombre: p.nombre, estado: 'nuevo'
+      };
+      const texto = JSON.stringify(pedido);
+      if (texto === ultimoPedido) return; // tocó enviar dos veces
+      ultimoPedido = texto;
+      const id = [...crypto.getRandomValues(new Uint8Array(10))].map((n) => n.toString(16).padStart(2, '0')).join('');
+      TecnicoIT.guardarPedido(id, pedido).catch((error) => {
+        ultimoPedido = '';
+        console.warn('No se pudo guardar el pedido:', error);
+      });
+    }
 
     function confirmar(p, texto) {
       estado('confirmado', '#i-ok', texto);
@@ -1213,13 +1178,11 @@
        Inicio
        ===================================================================== */
     $('#dia').min = hoy();
-    $$('[data-costo]').forEach((el) => {
-      const t = CONFIG.transporte[el.dataset.costo];
-      el.textContent = t ? `Desde ${gs(t.precioBase)}` : 'Sin costo adicional';
-    });
-    $('#interruptor-promos').hidden = !CONFIG.mostrarInterruptor;
-    $('#ocultar-promos').hidden = !CONFIG.mostrarInterruptor;
-    aplicarPromos(CONFIG.mostrarInterruptor ? leerPreferencia() : CONFIG.promosActivas);
+    $('#privacidad').hidden = !TecnicoIT.firebase;
+    aplicarDatos(TecnicoIT.normalizar(leerGuardados()));
+    actualizarDatos();
+    // Al volver a la pestaña se revisa si el dueño cambió algo.
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) actualizarDatos(); });
   }
   </script>
 </body>

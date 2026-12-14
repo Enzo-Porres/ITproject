@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es-PY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TÉCNICO IT: administración</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#050D16">
+  <meta name="apple-mobile-web-app-title" content="Técnico IT">
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="apple-touch-icon" href="icono-180.png">
+  <link rel="icon" href="icono-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Chakra+Petch:wght@600;700&display=swap">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-pedidos" viewBox="0 0 24 24"><path d="M8 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-2"/><rect x="8" y="2.5" width="8" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></symbol>
+    <symbol id="i-planes" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/></symbol>
+    <symbol id="i-promos" viewBox="0 0 24 24"><path d="M3.500 12.500v-8a1 1 0 0 1 1-1h8l8 8a1.500 1.500 0 0 1 0 2l-7 7a1.500 1.500 0 0 1-2 0z"/><path d="M8 8h.01"/></symbol>
+    <symbol id="i-transporte" viewBox="0 0 24 24"><path d="M2.500 6h11v11h-11zM13.500 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+    <symbol id="i-negocio" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/></symbol>
+  </svg>
+
+  <!-- Ingreso -->
+  <main class="ingreso" id="ingreso" hidden>
+    <img src="icono-180.png" width="84" height="84" alt="">
+    <h1>Administración de TÉCNICO IT</h1>
+    <form id="form-ingreso">
+      <div class="campo"><label for="correo">Correo</label><input id="correo" type="email" autocomplete="username" required></div>
+      <div class="campo"><label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="current-password" required></div>
+      <p class="error" id="error-ingreso" role="alert"></p>
+      <button class="btn principal" type="submit">Ingresar</button>
+      <button class="enlace" id="olvide" type="button">Olvidé mi contraseña</button>
+    </form>
+  </main>
+
+  <p class="cargando" id="cargando" role="status">Cargando…</p>
+
+  <!-- App -->
+  <div id="app" hidden>
+    <header class="cabecera">
+      <h1 id="titulo-seccion">Pedidos</h1>
+      <a href="../" target="_blank" rel="noopener">Ver página</a>
+      <button class="enlace" id="salir" type="button">Salir</button>
+    </header>
+    <p class="aviso-demo" id="aviso-demo" hidden><b>Modo de prueba.</b> Los pedidos son ejemplos y los cambios quedan solo en este dispositivo: no llegan a la página.</p>
+    <main id="contenido"></main>
+    <div class="guardar" id="guardar" hidden>
+      <p id="guardar-texto" role="status"></p>
+      <button class="btn" id="descartar" type="button">Descartar</button>
+      <button class="btn principal" id="publicar" type="button">Publicar</button>
+    </div>
+    <nav class="pestanas" id="pestanas" aria-label="Secciones">
+      <button type="button" data-seccion="pedidos"><svg aria-hidden="true"><use href="#i-pedidos"/></svg>Pedidos<span class="globo" id="globo" hidden></span></button>
+      <button type="button" data-seccion="planes"><svg aria-hidden="true"><use href="#i-planes"/></svg>Planes</button>
+      <button type="button" data-seccion="promos"><svg aria-hidden="true"><use href="#i-promos"/></svg>Promos</button>
+      <button type="button" data-seccion="transporte"><svg aria-hidden="true"><use href="#i-transporte"/></svg>Transporte</button>
+      <button type="button" data-seccion="negocio"><svg aria-hidden="true"><use href="#i-negocio"/></svg>Negocio</button>
+    </nav>
+  </div>
+
+  <dialog id="dialogo" aria-labelledby="dialogo-texto">
+    <p id="dialogo-texto"></p>
+    <form method="dialog"><button class="btn" value="no">Volver</button><button class="btn peligro" value="si" id="dialogo-si"></button></form>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="../datos.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

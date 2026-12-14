@@ -1,0 +1,42 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // UID de la cuenta del dueño: Firebase > Authentication > Users > User UID.
+    function esDueno() {
+      return request.auth != null && request.auth.uid in ['PEGAR_ACA_EL_UID'];
+    }
+
+    function texto(v, max) { return v is string && v.size() <= max; }
+    function monto(v) { return v == null || (v is int && v >= 0 && v < 100000000); }
+
+    function pedidoValido() {
+      let d = request.resource.data;
+      let campos = ['servicio', 'precio', 'transporte', 'aprox', 'total', 'km', 'equipo', 'detalle',
+                    'modalidad', 'zona', 'ubicacion', 'cuando', 'nombre', 'estado', 'creado'];
+      return d.keys().hasOnly(campos) && d.keys().hasAll(campos)
+        && d.estado == 'nuevo'
+        && d.creado == request.time
+        && d.nombre.size() > 0 && texto(d.nombre, 80)
+        && texto(d.servicio, 160) && texto(d.equipo, 40) && texto(d.detalle, 600)
+        && texto(d.modalidad, 40) && texto(d.zona, 120) && texto(d.cuando, 80)
+        && (d.ubicacion == '' || (texto(d.ubicacion, 80) && d.ubicacion.matches('https://maps[.]google[.]com/[?]q=-?[0-9.]+,-?[0-9.]+')))
+        && monto(d.precio) && monto(d.transporte) && monto(d.total)
+        && d.aprox is bool
+        && (d.km == null || (d.km is number && d.km >= 0 && d.km < 10000));
+    }
+
+    // Precios, promos y datos del negocio: los lee cualquiera, los cambia solo el dueño.
+    match /publico/config {
+      allow get: if true;
+      allow write: if esDueno();
+    }
+
+    // Pedidos: cualquiera puede crear uno, pero solo el dueño los ve y los modifica.
+    match /pedidos/{id} {
+      allow create: if pedidoValido();
+      allow read, update, delete: if esDueno();
+    }
+  }
+}

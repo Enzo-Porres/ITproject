@@ -227,6 +227,9 @@
     .resumen-cabeza h3 { font: 500 16px var(--cuerpo); }
     .resumen-servicio { font: 700 23px/1.2 var(--titulo); margin-top: 6px; }
     .resumen .precio { margin-top: 8px; font-size: 38px; }
+    .fuera-zona { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; padding: 18px; background: var(--sup-2); border: 1.5px solid var(--cian-2); border-radius: 6px; }
+    .fuera-zona p { flex: 1 0 100%; }
+    .fuera-zona .btn { flex: 1 1 200px; }
     .desglose { display: grid; gap: 4px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #5A9BE0; }
     .desglose p { display: flex; justify-content: space-between; gap: 14px; }
     .desglose span:last-child { text-align: right; font-weight: 600; }
@@ -546,6 +549,11 @@
                 <div id="mapa" role="group" tabindex="0" aria-labelledby="titulo-mapa" aria-describedby="mapa-ayuda error-ubicacion"></div>
                 <p class="mapa-ayuda" id="mapa-ayuda" aria-live="polite"></p>
                 <p class="error" id="error-ubicacion"></p>
+                <div class="fuera-zona" id="fuera-zona" role="status" hidden>
+                  <p><b>Esa ubicación queda fuera de nuestra zona.</b> Podés traer el equipo al taller sin costo adicional o consultarnos.</p>
+                  <button class="btn" id="llevar-taller" type="button">Lo llevo al taller</button>
+                  <a class="btn" id="consultar-zona" href="https://wa.me/595992596451" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+                </div>
               </div>
             </div>
             <div class="campo entero">
@@ -644,6 +652,9 @@
       // sobre el taller y copiar los dos números.
       // Con null el transporte queda "A confirmar".
       taller: { lat: -25.287263, lng: -57.664298 },
+
+      // Distancia máxima de ida, en km, para retiro y domicilio. Con null no hay límite.
+      kmMaximo: 20,
 
       // Transporte: precioBase cubre hasta kmBase; después se suma precioExtra por cada kmExtra (o fracción).
       transporte: {
@@ -846,6 +857,8 @@
       const t = CONFIG.transporte[modalidad];
       if (!t) return { costo: modalidad ? 0 : null };
       if (!punto || !ruta) return { costo: null };
+      const ida = Math.round(ruta.ida * 10) / 10;
+      if (CONFIG.kmMaximo !== null && ida > CONFIG.kmMaximo) return { costo: null, lejos: true, km: ida, aprox: ruta.aprox, tramo: 'ida' };
       // Se cobra sobre la misma distancia redondeada que ve el cliente.
       const km = Math.round((t.idaYVuelta ? ruta.ida + ruta.vuelta : ruta.ida) * 10) / 10;
       return { costo: tarifa(t, km), km, aprox: ruta.aprox, tramo: t.idaYVuelta ? 'ida y vuelta' : 'ida' };
@@ -936,11 +949,14 @@
 
     function actualizarAyudaMapa(p) {
       const el = $('#mapa-ayuda');
-      let texto = 'Tocá el mapa para marcar el punto exacto. Después podés arrastrar el pin.';
+      $('#fuera-zona').hidden = !(p.viaje && p.transporte.lejos);
+      if (p.transporte.lejos) $('#consultar-zona').href = enlaceConsulta(p);
+      let texto = 'Tocá el mapa para marcar el punto exacto. Después podés arrastrar el pin.'
+        + (CONFIG.kmMaximo !== null ? ` Llegamos hasta ${kmTexto(CONFIG.kmMaximo)} del taller.` : '');
       if (punto) {
         texto = calculando ? 'Calculando la distancia…'
           : p.transporte.km === undefined ? 'Ubicación marcada. Te confirmamos el costo del transporte por WhatsApp.'
-          : `Distancia${p.transporte.aprox ? ' aproximada' : ''}: ${kmTexto(p.transporte.km)} de ${p.transporte.tramo}. Transporte: ${gs(p.transporte.costo)}.`;
+          : `Distancia${p.transporte.aprox ? ' aproximada' : ''}: ${kmTexto(p.transporte.km)} de ${p.transporte.tramo}.${p.transporte.lejos ? '' : ` Transporte: ${gs(p.transporte.costo)}.`}`;
       } else if (mapaFallo) texto = 'No se pudo cargar el mapa. Escribí tu barrio o zona y coordinamos el resto por WhatsApp.';
       if (el.dataset.texto === texto + (punto ? enlaceMapa() : '')) return;
       el.dataset.texto = texto + (punto ? enlaceMapa() : '');
@@ -980,6 +996,7 @@
       if (!p.modalidad) e.modalidad = 'Elegí cómo querés que te atendamos.';
       if (p.viaje && !punto && !mapaFallo) e.ubicacion = 'Marcá tu ubicación en el mapa.';
       else if (p.viaje && calculando) e.ubicacion = 'Esperá un momento, estamos calculando el transporte.';
+      else if (p.viaje && p.transporte.lejos) e.ubicacion = 'Marcá un punto más cercano o elegí otra modalidad.';
       if (!p.nombre) e.nombre = 'Escribí tu nombre.';
       if (p.diaIso && p.diaIso < hoy()) e.dia = 'Elegí un día a partir de hoy.';
       return e;
@@ -1010,6 +1027,14 @@
 
     const enlace = (p) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(mensaje(p))}`;
 
+    const enlaceConsulta = (p) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent([
+      'Hola, quiero consultar si pueden atenderme fuera de la zona habitual.', '',
+      p.servicio ? `*Servicio:* ${nombreServicio(p.servicio)}` : null,
+      `*Modalidad:* ${p.modalidad}`,
+      `*Distancia:* ${kmTexto(p.transporte.km)} de ida${p.transporte.aprox ? ' (aprox.)' : ''}`,
+      `*Ubicación:* ${p.ubicacion}`
+    ].filter((l) => l !== null).join('\n'))}`;
+
     const mostrarErrores = (e, campos) => campos.forEach((c) => {
       $(`#error-${c}`).textContent = e[c] ?? '';
       if (c === 'ubicacion') $('#mapa').classList.toggle('con-error', Boolean(e[c]));
@@ -1039,6 +1064,7 @@
       if (p.servicio) $('#r-subtotal').textContent = gs(p.servicio.precio);
       $('#r-km').textContent = p.transporte.km === undefined ? 'Transporte' : `Transporte (${kmTexto(p.transporte.km)})`;
       $('#r-transporte').textContent = p.viaje && calculando ? 'Calculando…'
+        : p.viaje && p.transporte.lejos ? 'Fuera de zona'
         : p.viaje && !punto && !mapaFallo ? 'Marcá tu ubicación' : textoTransporte(p);
 
       const filas = [
@@ -1057,7 +1083,7 @@
         return fila;
       }));
 
-      const ETIQUETAS = { servicio: 'servicio', equipo: 'equipo', modalidad: 'modalidad', ubicacion: calculando ? 'cálculo del transporte' : 'ubicación en el mapa', nombre: 'nombre', dia: 'un día válido' };
+      const ETIQUETAS = { servicio: 'servicio', equipo: 'equipo', modalidad: 'modalidad', ubicacion: calculando ? 'cálculo del transporte' : p.transporte.lejos ? `ubicación dentro de los ${kmTexto(CONFIG.kmMaximo)}` : 'ubicación en el mapa', nombre: 'nombre', dia: 'un día válido' };
       const faltan = Object.keys(errores(p)).map((c) => ETIQUETAS[c]);
       if (faltan.length) estado('', '#i-info', `Falta completar: ${faltan.join(', ')}.`);
       else estado('listo', '#i-ok', 'Tu pedido está completo. Ya podés enviarlo.');
@@ -1113,6 +1139,7 @@
 
     const alCambiar = (ev) => {
       if (ev.target.id === 'servicio' && ev.type === 'change') cargarEquipos();
+      if (ev.target.name === 'modalidad') mostrarErrores({}, ['ubicacion']);
       actualizar();
       // Los errores ya marcados se corrigen mientras se escribe.
       const c = ev.target.name;
@@ -1121,6 +1148,12 @@
     form.addEventListener('input', alCambiar);
     form.addEventListener('change', alCambiar);
 
+    $('#llevar-taller').addEventListener('click', () => {
+      const taller = $('[name=modalidad][value="En el taller"]');
+      taller.click();
+      taller.focus({ preventScroll: true });
+      $('#grupo-modalidad').scrollIntoView({ block: 'center' });
+    });
     $('#mi-ubicacion').addEventListener('click', () => {
       if (!navigator.geolocation) return avisar('Tu navegador no permite ubicarte. Marcá el punto en el mapa.');
       avisar('Buscando tu ubicación…');

@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="es-PY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TÉCNICO IT — Soporte Profesional</title>
+  <meta name="description" content="Mantenimiento de PC, notebook y consolas en Paraguay. Limpieza, pasta térmica Arctic MX-4, optimización y upgrades. Pedí por WhatsApp al +595 992 596 451.">
+  <meta name="theme-color" content="#050D16">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TÉCNICO IT — Soporte Profesional">
+  <meta property="og:description" content="Mantenimiento de PC, notebook y consolas. Planes desde Gs. 100.000.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%2300E5FF' stroke-width='4' stroke-linecap='round'%3E%3Crect x='12' y='12' width='40' height='40' rx='7' fill='%23081726'/%3E%3Cpath d='M22 4v8M32 4v8M42 4v8M22 52v8M32 52v8M42 52v8M4 22h8M4 32h8M4 42h8M52 22h8M52 32h8M52 42h8M23 23v18M31 23h12M37 23v18'/%3E%3C/svg%3E">
+
+  <!-- Tipografías opcionales: sin conexión se usan las del sistema -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Chakra+Petch:wght@600;700&display=swap">
+
+  <style>
+    /* ---------- Base ---------- */
+    :root {
+      color-scheme: dark;
+      --fondo: #050D16;
+      --sup-1: #081726;
+      --sup-2: #0B2136;
+      --cian: #00E5FF;
+      --cian-2: #00B8D4;
+      --azul: #0077FF;
+      --texto: #FFFFFF;
+      --texto-2: #B8D0E0;
+      --linea: #1B4560;
+      --control: #4A7F9E;
+      --error: #FF9AA8;
+      --titulo: "Chakra Petch", "Bahnschrift", "Segoe UI", system-ui, sans-serif;
+      --cuerpo: "Barlow", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --margen: max(5vw, 18px);
+      --corte: 18px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+    body {
+      margin: 0;
+      background: var(--fondo);
+      color: var(--texto);
+      font: 400 17px/1.55 var(--cuerpo);
+      overflow-x: clip;
+    }
+    h1, h2, h3, p, ul, ol, fieldset, dl, dd { margin: 0; padding: 0; }
+    h1, h2, h3 { font-family: var(--titulo); font-weight: 700; line-height: 1.08; text-wrap: balance; }
+    h2 { font-size: clamp(30px, 4.4vw, 46px); }
+    ul, ol { list-style: none; }
+    a { color: inherit; }
+    svg { display: block; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid var(--cian); outline-offset: 3px; }
+
+    .banda { padding: clamp(56px, 7vw, 96px) var(--margen); }
+    .ancho { max-width: 1240px; margin-inline: auto; }
+    .intro { color: var(--texto-2); max-width: 60ch; margin-top: 14px; }
+    .icono { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .saltar { position: absolute; left: 16px; top: -80px; z-index: 30; background: var(--cian); color: var(--fondo); padding: 12px 18px; font-weight: 600; }
+    .saltar:focus { top: 12px; }
+
+    /* ---------- Botones ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 50px; padding: 10px 24px;
+      border: 1.5px solid var(--cian-2); border-radius: 6px;
+      background: transparent; color: var(--texto);
+      font-weight: 600; text-decoration: none; text-align: center; cursor: pointer;
+      transition: background-color .2s, border-color .2s, color .2s;
+    }
+    .btn:hover { background: #0E3350; border-color: var(--cian); }
+    .btn.principal { background: var(--cian); border-color: var(--cian); color: var(--fondo); }
+    .btn.principal:hover { background: #7DF2FF; border-color: #7DF2FF; }
+
+    /* ---------- Barra superior e interruptor ---------- */
+    .barra { background: var(--sup-2); padding: 4px var(--margen); font-size: 15px; }
+    .barra .ancho { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .barra p { color: var(--texto-2); }
+    .interruptor {
+      display: inline-flex; align-items: center; gap: 10px;
+      min-height: 44px; padding: 0; border: 0; background: none; font-weight: 600; cursor: pointer;
+    }
+    .interruptor .pista {
+      position: relative; width: 46px; height: 26px; flex: none; border-radius: 13px;
+      background: var(--fondo); border: 1.5px solid var(--control); transition: background-color .25s, border-color .25s;
+    }
+    .interruptor .pista::after {
+      content: ""; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%;
+      background: var(--texto-2); transition: transform .25s, background-color .25s;
+    }
+    .interruptor[aria-checked="true"] .pista { background: var(--cian); border-color: var(--cian); }
+    .interruptor[aria-checked="true"] .pista::after { transform: translateX(20px); background: var(--fondo); }
+    .interruptor .estado { width: 2.2em; text-align: left; }
+
+    /* ---------- Encabezado ---------- */
+    .cabecera { position: sticky; top: 0; z-index: 20; background: var(--fondo); border-bottom: 1px solid var(--linea); padding: 10px var(--margen); }
+    .cabecera .ancho { display: flex; align-items: center; gap: 12px 28px; }
+    .marca { display: flex; align-items: center; gap: 12px; text-decoration: none; margin-right: auto; }
+    .marca svg { width: 48px; height: 48px; flex: none; }
+    .marca b { display: block; font: 700 22px/1.05 var(--titulo); white-space: nowrap; }
+    .marca span span { display: block; font-size: 13px; line-height: 1.3; font-weight: 600; color: var(--cian); white-space: nowrap; }
+    .menu { display: flex; gap: 4px; }
+    .menu a { display: flex; align-items: center; min-height: 44px; padding: 0 14px; text-decoration: none; font-weight: 500; color: var(--texto-2); }
+    .menu a:hover { color: var(--cian); }
+    .abrir-menu { display: none; width: 48px; height: 48px; place-items: center; border: 1.5px solid var(--linea); border-radius: 6px; background: none; cursor: pointer; }
+
+    /* ---------- Portada ---------- */
+    .portada { position: relative; overflow: hidden; background: linear-gradient(115deg, var(--fondo) 30%, #07294A); }
+    .portada .ancho { position: relative; display: flex; align-items: center; min-height: min(660px, calc(100vh - 124px)); padding-block: 56px; }
+    .portada-texto { position: relative; z-index: 1; width: 47%; }
+    .portada h1 { font-size: clamp(36px, 4.5vw, 58px); }
+    .portada .intro { font-size: 19px; margin-top: 20px; }
+    .acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .datos { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 30px; font-weight: 500; }
+    .datos li { display: flex; align-items: center; gap: 8px; }
+    .datos .icono { color: var(--cian); }
+    .placa { position: absolute; left: 49%; top: 50%; width: 820px; max-width: none; transform: translateY(-50%); }
+    .placa .rotulo { font: 600 19px var(--cuerpo); fill: #fff; }
+    .girar { animation: girar 7s linear infinite; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+    .aviso-promo {
+      display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 22px; padding: 6px 16px;
+      border: 1.5px solid var(--cian); border-radius: 6px; background: var(--sup-2); font-weight: 600; text-decoration: none;
+    }
+    .aviso-promo:hover { background: #0E3350; }
+    .aviso-promo .icono { color: var(--cian); }
+
+    /* ---------- Promos de temporada ---------- */
+    .plegable { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .55s ease, opacity .4s ease, visibility 0s; }
+    .plegable > div { overflow: hidden; }
+    .plegable.cerrada { grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .55s ease, opacity .4s ease, visibility 0s .55s; }
+    .promos { position: relative; background: linear-gradient(180deg, #003E86, #062347 75%); }
+    .luces { position: absolute; inset: 0 0 auto; height: 62px; display: flex; overflow: hidden; }
+    .luces svg { width: 180px; height: 62px; flex: none; }
+    .foco { animation: titilar 3.2s ease-in-out infinite; }
+    .foco.b { animation-delay: -1.1s; }
+    .foco.c { animation-delay: -2.2s; }
+    @keyframes titilar { 50% { opacity: .35; } }
+    .promos-titulo { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px; padding-top: 18px; }
+    .promos .intro { color: #D3E6F5; }
+    .lista-promos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 36px; }
+    .promo { display: flex; flex-direction: column; background: var(--sup-1); border-radius: 10px; overflow: hidden; }
+    .promo .dibujo { height: 170px; background: linear-gradient(160deg, #0D4C80, #0B2136); }
+    .promo .dibujo svg { width: 100%; height: 100%; }
+    .promo .contenido { display: flex; flex-direction: column; flex: 1; padding: 24px; }
+    .promo h3 { font-size: 25px; }
+    .antes { color: var(--texto-2); margin: 10px 0 4px; }
+    .ahorro { align-self: start; margin-top: 8px; padding: 3px 10px; border-radius: 4px; background: var(--cian); color: var(--fondo); font-size: 15px; font-weight: 600; }
+
+    /* ---------- Planes ---------- */
+    .precio { font: 700 clamp(32px, 3.2vw, 40px)/1.1 var(--titulo); white-space: nowrap; }
+    .incluye { display: grid; gap: 11px; align-content: start; flex: 1; margin: 20px 0 26px; color: var(--texto-2); }
+    .incluye li { position: relative; padding-left: 26px; }
+    /* Viñeta tipo pista de circuito */
+    .incluye li::before { content: ""; position: absolute; left: 0; top: .5em; width: 9px; height: 9px; border: 2px solid var(--cian); border-radius: 50%; }
+    .incluye li::after { content: ""; position: absolute; left: 9px; top: calc(.5em + 3.5px); width: 9px; height: 2px; background: var(--cian); }
+    .lista-planes { display: grid; grid-template-columns: 1fr 1.12fr 1fr; gap: 22px; align-items: center; margin-top: 44px; }
+    .plan { position: relative; display: flex; flex-direction: column; padding: 30px 26px 26px; background: var(--linea); clip-path: polygon(0 0, calc(100% - var(--corte)) 0, 100% var(--corte), 100% 100%, var(--corte) 100%, 0 calc(100% - var(--corte))); }
+    .plan::before { content: ""; position: absolute; z-index: 0; inset: 1.5px; background: var(--sup-1); clip-path: inherit; }
+    .plan > * { position: relative; }
+    .plan h3 { font-size: 25px; margin-bottom: 12px; }
+    .plan.destacado { background: var(--cian); padding: 0 30px 34px; }
+    .plan.destacado::before { background: linear-gradient(180deg, #0D3A5C, var(--sup-2)); inset: 2px; }
+    .plan.destacado .incluye { color: #DCEBF5; font-size: 18px; }
+    .plan.destacado .precio { font-size: clamp(38px, 4vw, 50px); color: var(--cian); }
+    .cinta { margin: 0 -30px 28px; padding: 9px 30px; background: var(--cian); color: var(--fondo); font-weight: 600; }
+
+    /* ---------- Cómo funciona ---------- */
+    .proceso { background: var(--sup-1); }
+    .pasos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 40px; }
+    .pasos li { position: relative; padding: 40px 26px 0 0; }
+    .pasos li::before { content: ""; position: absolute; top: 9px; left: 0; right: 0; height: 2px; background: var(--cian-2); }
+    .pasos li::after { content: ""; position: absolute; top: 0; left: 0; width: 20px; height: 20px; border: 4px solid var(--cian); border-radius: 50%; background: var(--sup-1); }
+    .pasos li:last-child::before { right: auto; width: 60%; background: linear-gradient(90deg, var(--cian-2), transparent); }
+    .pasos h3 { font-size: 21px; }
+    .pasos p { color: var(--texto-2); margin-top: 8px; }
+
+    /* ---------- Pedido ---------- */
+    .pedido { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; align-items: start; margin-top: 40px; }
+    .campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; }
+    .campo { display: flex; flex-direction: column; gap: 7px; }
+    .entero { grid-column: 1 / -1; }
+    .campo > label, legend { font-weight: 600; padding: 0; }
+    .opcional { color: var(--texto-2); font-weight: 400; }
+    .campo input, .campo select, .campo textarea {
+      width: 100%; min-height: 52px; padding: 12px 14px;
+      background-color: var(--sup-1); border: 1.5px solid var(--control); border-radius: 6px;
+    }
+    .campo select {
+      appearance: none; padding-right: 42px; text-overflow: ellipsis;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300E5FF' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 13px center; background-size: 18px;
+    }
+    .campo option, .campo optgroup { background: var(--sup-1); color: var(--texto); }
+    .campo textarea { min-height: 112px; resize: vertical; }
+    .campo ::placeholder { color: #8DABBF; opacity: 1; }
+    .campo :is(input, select, textarea):hover { border-color: var(--cian-2); }
+    .campo [aria-invalid="true"] { border-color: var(--error); }
+    .error { color: var(--error); font-size: 15px; }
+    .error:empty { display: none; }
+    fieldset { border: 0; }
+    .modalidades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 7px; }
+    .modalidades label { position: relative; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 10px 14px; background: var(--sup-1); border: 1.5px solid var(--control); border-radius: 6px; line-height: 1.25; cursor: pointer; }
+    .modalidades label:hover { border-color: var(--cian-2); }
+    .modalidades input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--cian); }
+    .modalidades label:has(:checked) { border-color: var(--cian); background: #0E3350; }
+    .modalidades label:has(:focus-visible) { outline: 3px solid var(--cian); outline-offset: 3px; }
+    .modalidades input:focus-visible { outline: 0; }
+
+    .resumen { position: sticky; top: 92px; background: var(--sup-2); border-radius: 10px; overflow: hidden; }
+    .resumen-cabeza { padding: 24px 26px; background: linear-gradient(120deg, #0058BF, #003E86); }
+    .resumen-cabeza h3 { font: 500 16px var(--cuerpo); }
+    .resumen-servicio { font: 700 23px/1.2 var(--titulo); margin-top: 6px; }
+    .resumen .precio { margin-top: 8px; font-size: 38px; }
+    .resumen-cuerpo { padding: 22px 26px 26px; }
+    .resumen dl { display: grid; gap: 9px; }
+    .resumen dl div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; }
+    .resumen dt { color: var(--texto-2); }
+    .resumen dd { overflow-wrap: anywhere; white-space: pre-line; max-height: 8em; overflow-y: auto; }
+    .resumen .vacio { color: #8DABBF; }
+    .estado-pedido { display: flex; gap: 10px; margin: 20px 0; padding-top: 18px; border-top: 1px solid #22587C; color: var(--texto-2); line-height: 1.4; }
+    .estado-pedido .icono { margin-top: 1px; }
+    .estado-pedido.listo { color: var(--cian); font-weight: 600; }
+    .estado-pedido.confirmado { padding: 16px; border: 0; border-radius: 6px; background: var(--cian); color: var(--fondo); font-weight: 600; animation: aparecer .35s ease; }
+    @keyframes aparecer { from { opacity: 0; transform: translateY(8px); } }
+    .resumen .btn { width: 100%; padding-inline: 10px; }
+    .resumen .btn + .btn { margin-top: 10px; }
+
+    /* ---------- Pie ---------- */
+    footer { background: #003E86; padding: clamp(48px, 6vw, 80px) var(--margen) 28px; }
+    .pie { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: end; }
+    .pie h2 { margin-bottom: 14px; }
+    .pie p { color: #D3E6F5; max-width: 46ch; }
+    .contacto { display: grid; gap: 4px; }
+    .contacto a { display: flex; align-items: center; gap: 14px; min-height: 56px; font: 700 clamp(21px, 2.6vw, 29px) var(--titulo); text-decoration: none; }
+    .contacto a:hover { color: var(--cian); }
+    .contacto .icono { width: 30px; height: 30px; color: var(--cian); }
+    .firma { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-top: 48px; padding-top: 24px; border-top: 1px solid #2E6BB5; color: #D3E6F5; font-size: 15px; }
+    .firma .marca { color: #fff; margin: 0; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 22px; z-index: 40; width: max-content; max-width: calc(100vw - 36px); padding: 13px 20px;
+      background: #fff; color: var(--fondo); border-radius: 6px; font-weight: 600; text-align: center;
+      transform: translate(-50%, 90px); opacity: 0; visibility: hidden; transition: transform .3s, opacity .3s, visibility .3s;
+    }
+    .toast.visible { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
+    noscript p { padding: 18px var(--margen); background: var(--cian); color: var(--fondo); font-weight: 600; }
+
+    /* ---------- Adaptación a pantallas ---------- */
+    @media (max-width: 1000px) {
+      .lista-promos, .lista-planes { grid-template-columns: minmax(0, 1fr); }
+      .promo { display: grid; grid-template-columns: 34% 1fr; }
+      .promo .dibujo { height: 100%; }
+      .plan.destacado { order: -1; }
+      .pedido { grid-template-columns: minmax(0, 1fr); }
+      .resumen { position: static; }
+    }
+    @media (max-width: 860px) {
+      .abrir-menu { display: grid; }
+      .cabecera .ancho { flex-wrap: wrap; }
+      .menu { display: none; order: 5; width: 100%; flex-direction: column; }
+      .menu.abierto { display: flex; }
+      .menu a { padding: 0; min-height: 48px; border-top: 1px solid var(--linea); }
+      .portada .ancho { display: block; min-height: 0; padding-block: 40px 0; }
+      .portada-texto { width: auto; }
+      .placa { position: static; transform: none; width: calc(100% + 2 * var(--margen)); margin: 12px calc(-1 * var(--margen)) -12%; }
+      .pasos { grid-template-columns: minmax(0, 1fr); }
+      .pasos li, .pasos li:last-child { padding: 0 0 30px 42px; }
+      .pasos li::before, .pasos li:last-child::before { top: 4px; bottom: -4px; left: 9px; right: auto; width: 2px; height: auto; background: var(--cian-2); }
+      .pasos li:last-child::before { display: none; }
+      .pasos li::after { top: 3px; }
+      .pie { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .barra p { display: none; }
+      .barra .interruptor { width: 100%; justify-content: center; }
+      .cabecera .btn { display: none; }
+      .placa .rotulos { display: none; }
+      .acciones .btn { width: 100%; }
+      .promo { display: flex; }
+      .promo .dibujo { height: 150px; }
+      .campos, .modalidades { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== Símbolos SVG reutilizables ========== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="g-marca" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00E5FF"/><stop offset="1" stop-color="#0077FF"/></linearGradient>
+      <linearGradient id="g-placa" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0E4468"/><stop offset="1" stop-color="#082034"/></linearGradient>
+      <linearGradient id="g-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5E8CAB"/><stop offset="1" stop-color="#1D4460"/></linearGradient>
+      <linearGradient id="g-aspa" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2AA7D6"/><stop offset="1" stop-color="#0B4E86"/></linearGradient>
+      <linearGradient id="g-blanco" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#A9C6DA"/></linearGradient>
+    </defs>
+
+    <!-- Logotipo: microchip con las letras I y T como pistas -->
+    <symbol id="logo" viewBox="0 0 64 64">
+      <g fill="none" stroke="url(#g-marca)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 3.500v8.500M32 3v9M42 3.500v8.500M22 52v8.500M32 52v9M42 52v8.500M3.500 22h8.500M3 32h9M3.500 42h8.500M52 22h8.500M52 32h9M52 42h8.500"/>
+        <rect x="12" y="12" width="40" height="40" rx="7" fill="#081726"/>
+      </g>
+      <g fill="none" stroke="#fff" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"><path d="M22.500 22v15M30 22h13M36.500 22v15"/></g>
+      <g fill="#081726" stroke="#00E5FF" stroke-width="2.400"><circle cx="22.500" cy="41" r="2.800"/><circle cx="36.500" cy="41" r="2.800"/></g>
+    </symbol>
+
+    <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M3.200 20.800l1.300-4.500A9 9 0 1 1 8 19.600z"/><path d="M8.800 7.800c-.9.600-1.100 1.700-.6 2.900a9.500 9.500 0 0 0 5 5c1.200.5 2.400.2 3-.8l-2-1.700-1.200.8a6.500 6.500 0 0 1-2.900-2.900l.8-1.200z"/></symbol>
+    <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.300 6.700h.01"/></symbol>
+    <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><path d="m4 12.500 5.200 5.200L20 7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3 4.500 6v5.500c0 4.500 3 7.800 7.500 9.500 4.500-1.700 7.500-5 7.500-9.500V6z"/><path d="m8.800 12 2.300 2.300 4.200-4.500"/></symbol>
+    <symbol id="i-copo" viewBox="0 0 24 24"><path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200 3.800 16.800M9.500 4 12 6.500 14.500 4M9.500 20l2.500-2.500 2.500 2.500"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  </svg>
+
+  <a class="saltar" href="#pedido">Ir al formulario de pedido</a>
+
+  <!-- ========== Barra superior: control de promos ========== -->
+  <div class="barra" id="barra-promos">
+    <div class="ancho">
+      <p>Entrega rápida en el día y garantía</p>
+      <button class="interruptor" id="interruptor-promos" type="button" role="switch" aria-checked="true" aria-controls="promos">
+        Promos de Temporada
+        <span class="pista" aria-hidden="true"></span>
+        <span class="estado" aria-hidden="true">ON</span>
+      </button>
+    </div>
+  </div>
+
+  <header class="cabecera">
+    <div class="ancho">
+      <a class="marca" href="#inicio" aria-label="TÉCNICO IT, Soporte Profesional: ir al inicio">
+        <svg aria-hidden="true"><use href="#logo"/></svg>
+        <span><b>TÉCNICO IT</b><span>SOPORTE PROFESIONAL</span></span>
+      </a>
+      <button class="abrir-menu" id="abrir-menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menú">
+        <svg class="icono" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+      <nav class="menu" id="menu" aria-label="Principal">
+        <a href="#promos" data-solo-promos>Promos</a>
+        <a href="#planes">Planes</a>
+        <a href="#proceso">Cómo funciona</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+      <a class="btn principal" href="#pedido">Hacer un pedido</a>
+    </div>
+  </header>
+
+  <main id="inicio">
+
+    <!-- ========== Portada ========== -->
+    <section class="portada banda" style="padding-block:0">
+      <div class="ancho">
+        <div class="portada-texto">
+          <a class="aviso-promo" href="#promos" data-solo-promos>
+            <svg class="icono" aria-hidden="true"><use href="#i-copo"/></svg>
+            <span>Promos de <span data-temporada>Diciembre</span> disponibles</span>
+          </a>
+          <h1>Mantenimiento para tu PC, notebook o consola</h1>
+          <p class="intro">Limpieza interna, pasta térmica y optimización para que tu equipo trabaje a buena temperatura. Elegís el plan y coordinamos por WhatsApp.</p>
+          <div class="acciones">
+            <a class="btn principal" href="#pedido">Hacer un pedido</a>
+            <a class="btn" href="#planes">Ver planes y precios</a>
+          </div>
+          <ul class="datos">
+            <li><svg class="icono" aria-hidden="true"><use href="#i-reloj"/></svg>Entrega rápida en el día</li>
+            <li><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg>Trabajo con garantía</li>
+          </ul>
+        </div>
+
+        <!-- Ilustración: placa madre con cooler, RAM, SSD y placa de video -->
+        <svg class="placa" viewBox="0 0 820 700" role="img" aria-label="Ilustración de una placa madre con cooler, memorias RAM, SSD y placa de video">
+          <defs>
+            <path id="aspa" d="M-6-24C20-40 66-62 50-92 28-112-16-110-30-92-38-70-26-40-6-24Z" fill="url(#g-aspa)"/>
+            <g id="aspas">
+              <use href="#aspa"/><use href="#aspa" transform="rotate(51.430)"/><use href="#aspa" transform="rotate(102.860)"/><use href="#aspa" transform="rotate(154.290)"/><use href="#aspa" transform="rotate(205.710)"/><use href="#aspa" transform="rotate(257.140)"/><use href="#aspa" transform="rotate(308.570)"/>
+            </g>
+          </defs>
+          <g transform="rotate(-7 410 350)">
+            <rect x="72" y="62" width="800" height="660" rx="20" fill="#03080E"/>
+            <rect x="56" y="44" width="800" height="660" rx="20" fill="url(#g-placa)"/>
+            <path d="M76 45.500h780" stroke="#4FB7DB" stroke-width="3"/>
+            <!-- Pistas -->
+            <g fill="none" stroke="#00B8D4" stroke-width="3" opacity=".6">
+              <path d="M180 420l-50 50v180M198 420l-48 48v182M216 420l-46 46v60M460 190h40l28-28V70M460 208h48l38-38V70M460 226h56l48-48M460 350h60l30 30v60M460 368h52l20 20v52M330 422v30l-30 30M348 422v38l-22 22M366 422v60M384 422v60M740 420v40l30 30M722 420v62M250 180v-40l-40-40h-50M270 180v-50l-40-40"/>
+            </g>
+            <g fill="#050D16" stroke="#00E5FF" stroke-width="3"><circle cx="170" cy="530" r="6"/><circle cx="568" cy="174" r="6"/><circle cx="774" cy="494" r="6"/><circle cx="154" cy="100" r="6"/><circle cx="130" cy="656" r="6"/></g>
+            <!-- Puertos y disipadores -->
+            <rect x="56" y="130" width="62" height="250" rx="6" fill="#061523"/>
+            <g fill="url(#g-metal)"><rect x="48" y="146" width="58" height="50" rx="4"/><rect x="48" y="206" width="58" height="72" rx="4"/><rect x="48" y="288" width="58" height="34" rx="4"/><rect x="48" y="332" width="58" height="34" rx="4"/></g>
+            <rect x="136" y="162" width="46" height="250" rx="8" fill="#061523"/>
+            <rect x="130" y="154" width="46" height="250" rx="8" fill="url(#g-metal)"/>
+            <path d="M130 180h46M130 204h46M130 228h46M130 252h46M130 276h46M130 300h46M130 324h46M130 348h46M130 372h46" stroke="#0B2A40" stroke-width="6"/>
+            <g fill="#061523"><circle cx="304" cy="128" r="15"/><circle cx="344" cy="128" r="15"/><circle cx="384" cy="128" r="15"/><circle cx="424" cy="128" r="15"/></g>
+            <g fill="#A9C6DA"><circle cx="300" cy="123" r="14"/><circle cx="340" cy="123" r="14"/><circle cx="380" cy="123" r="14"/><circle cx="420" cy="123" r="14"/></g>
+            <path d="M300 109a14 14 0 0 1 0 28zM340 109a14 14 0 0 1 0 28zM380 109a14 14 0 0 1 0 28zM420 109a14 14 0 0 1 0 28z" fill="#0077FF"/>
+            <!-- Cooler del procesador -->
+            <rect x="214" y="178" width="260" height="260" rx="26" fill="#03101B"/>
+            <rect x="200" y="160" width="260" height="260" rx="26" fill="#123B58"/>
+            <path d="M226 161.500h208" stroke="#5CC4E4" stroke-width="3"/>
+            <g fill="#050D16"><circle cx="222" cy="182" r="9"/><circle cx="438" cy="182" r="9"/><circle cx="222" cy="398" r="9"/><circle cx="438" cy="398" r="9"/></g>
+            <circle cx="330" cy="290" r="122" fill="#00E5FF"/>
+            <circle cx="330" cy="290" r="114" fill="#04111D"/>
+            <g transform="translate(330 290)">
+              <g class="girar"><use href="#aspas"/></g>
+              <circle r="37" fill="#081726" stroke="#00E5FF" stroke-width="3"/>
+              <use href="#logo" x="-23" y="-23" width="46" height="46"/>
+            </g>
+            <!-- Memorias RAM -->
+            <g fill="#03101B"><rect x="596" y="112" width="34" height="320" rx="5"/><rect x="642" y="112" width="34" height="320" rx="5"/><rect x="688" y="112" width="34" height="320" rx="5"/><rect x="734" y="112" width="34" height="320" rx="5"/></g>
+            <g fill="url(#g-metal)"><rect x="586" y="100" width="32" height="320" rx="5"/><rect x="632" y="100" width="32" height="320" rx="5"/><rect x="678" y="100" width="32" height="320" rx="5"/><rect x="724" y="100" width="32" height="320" rx="5"/></g>
+            <g fill="#00E5FF"><rect x="592" y="108" width="8" height="304" rx="3"/><rect x="684" y="108" width="8" height="304" rx="3"/></g>
+            <g fill="#0077FF"><rect x="638" y="108" width="8" height="304" rx="3"/><rect x="730" y="108" width="8" height="304" rx="3"/></g>
+            <!-- SSD M.2 -->
+            <rect x="492" y="452" width="270" height="52" rx="5" fill="#03101B"/>
+            <rect x="484" y="442" width="270" height="52" rx="5" fill="#0077FF"/>
+            <g fill="#050D16"><rect x="504" y="452" width="56" height="32" rx="3"/><rect x="572" y="452" width="56" height="32" rx="3"/><rect x="640" y="452" width="38" height="32" rx="3"/></g>
+            <circle cx="746" cy="468" r="9" fill="#A9C6DA"/>
+            <!-- Placa de video -->
+            <rect x="196" y="528" width="690" height="200" rx="16" fill="#03080E"/>
+            <rect x="180" y="512" width="690" height="200" rx="16" fill="#153F5E"/>
+            <path d="M196 513.500h674" stroke="#5CC4E4" stroke-width="3"/>
+            <path d="M180 560l60-48h60l-120 96zM440 512h70l60 66-35 38z" fill="#1F5A80"/>
+            <g transform="translate(322 618)"><circle r="84" fill="#04111D" stroke="#00B8D4" stroke-width="4"/><g transform="scale(.72)"><g class="girar"><use href="#aspas"/></g></g><circle r="24" fill="#0B2136"/></g>
+            <g transform="translate(640 618)"><circle r="84" fill="#04111D" stroke="#00B8D4" stroke-width="4"/><g transform="scale(.72)"><g class="girar"><use href="#aspas"/></g></g><circle r="24" fill="#0B2136"/></g>
+          </g>
+          <!-- Rótulos -->
+          <g class="rotulos">
+            <g fill="none" stroke="#fff" stroke-width="2"><path d="M318 236L276 76"/><path d="M604 130L560 76"/><path d="M560 448l-40 -28"/></g>
+            <g fill="#050D16"><rect x="148" y="40" width="262" height="38" rx="5"/><rect x="452" y="40" width="180" height="38" rx="5"/><rect x="452" y="386" width="100" height="38" rx="5"/></g>
+            <text class="rotulo" x="279" y="65" text-anchor="middle">Pasta térmica Arctic MX-4</text>
+            <text class="rotulo" x="542" y="65" text-anchor="middle">Upgrade de RAM</text>
+            <text class="rotulo" x="502" y="411" text-anchor="middle">SSD</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ========== Promos de temporada (se muestran u ocultan con el interruptor) ========== -->
+    <div class="plegable" id="promos">
+      <div>
+        <section class="promos banda" aria-labelledby="titulo-promos">
+          <div class="luces" id="luces" aria-hidden="true"></div>
+          <div class="ancho">
+            <div class="promos-titulo">
+              <div>
+                <h2 id="titulo-promos">Promos de <span data-temporada>Diciembre</span></h2>
+                <p class="intro">Precios especiales de temporada para PS4, PS5 y para dos equipos juntos.</p>
+              </div>
+              <button class="btn" id="ocultar-promos" type="button">Ocultar promos</button>
+            </div>
+            <div class="lista-promos" id="lista-promos"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ========== Planes ========== -->
+    <section class="banda" id="planes" aria-labelledby="titulo-planes">
+      <div class="ancho">
+        <h2 id="titulo-planes">Planes para PC y notebook</h2>
+        <p class="intro">Tres niveles de mantenimiento, según lo que necesita tu equipo.</p>
+        <div class="lista-planes" id="lista-planes"></div>
+      </div>
+    </section>
+
+    <!-- ========== Cómo funciona ========== -->
+    <section class="proceso banda" id="proceso" aria-labelledby="titulo-proceso">
+      <div class="ancho">
+        <h2 id="titulo-proceso">Cómo funciona</h2>
+        <ol class="pasos">
+          <li><h3>Elegís el servicio</h3><p>Completás el formulario y se arma el resumen con el precio.</p></li>
+          <li><h3>Coordinamos</h3><p>Enviás el pedido por WhatsApp y acordamos día, horario y lugar.</p></li>
+          <li><h3>Trabajamos el equipo</h3><p>Hacemos el mantenimiento según lo que incluye tu plan.</p></li>
+          <li><h3>Recibís tu equipo</h3><p>Entrega rápida en el día y garantía por el trabajo.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ========== Pedido ========== -->
+    <section class="banda" id="pedido" aria-labelledby="titulo-pedido">
+      <div class="ancho">
+        <h2 id="titulo-pedido">Armá tu pedido</h2>
+        <p class="intro">Completá los datos y envialo por WhatsApp. No se paga nada en esta página.</p>
+
+        <form class="pedido" id="formulario" novalidate>
+          <div class="campos">
+            <div class="campo entero">
+              <label for="servicio">Servicio, plan o promo</label>
+              <select id="servicio" name="servicio" required aria-describedby="error-servicio"></select>
+              <p class="error" id="error-servicio"></p>
+            </div>
+            <div class="campo entero">
+              <label for="equipo">Tipo de equipo</label>
+              <select id="equipo" name="equipo" required aria-describedby="error-equipo"></select>
+              <p class="error" id="error-equipo"></p>
+            </div>
+            <div class="campo entero">
+              <label for="detalle">Detalle del problema o consulta de stock <span class="opcional">(opcional)</span></label>
+              <textarea id="detalle" name="detalle" maxlength="600" placeholder="Ej.: se calienta al jugar. ¿Tenés SSD o RAM en stock?"></textarea>
+            </div>
+            <fieldset class="entero" id="grupo-modalidad" aria-describedby="error-modalidad">
+              <legend>Modalidad de atención</legend>
+              <div class="modalidades">
+                <label><input type="radio" name="modalidad" value="Retiro y entrega coordinada" required>Retiro y entrega coordinada</label>
+                <label><input type="radio" name="modalidad" value="A domicilio">A domicilio</label>
+                <label><input type="radio" name="modalidad" value="En el taller">En el taller</label>
+              </div>
+              <p class="error" id="error-modalidad"></p>
+            </fieldset>
+            <div class="campo entero" id="campo-zona" hidden>
+              <label for="zona">Barrio o zona <span class="opcional">(opcional)</span></label>
+              <input id="zona" name="zona" maxlength="120" autocomplete="address-level2">
+            </div>
+            <div class="campo">
+              <label for="nombre">Nombre</label>
+              <input id="nombre" name="nombre" maxlength="80" autocomplete="name" required aria-describedby="error-nombre">
+              <p class="error" id="error-nombre"></p>
+            </div>
+            <div class="campo">
+              <label for="telefono">Teléfono o WhatsApp</label>
+              <input id="telefono" name="telefono" type="tel" inputmode="tel" maxlength="25" autocomplete="tel" placeholder="09XX XXX XXX" required aria-describedby="error-telefono">
+              <p class="error" id="error-telefono"></p>
+            </div>
+            <div class="campo">
+              <label for="dia">Día preferido <span class="opcional">(opcional)</span></label>
+              <input id="dia" name="dia" type="date" aria-describedby="error-dia">
+              <p class="error" id="error-dia"></p>
+            </div>
+            <div class="campo">
+              <label for="horario">Horario preferido <span class="opcional">(opcional)</span></label>
+              <select id="horario" name="horario">
+                <option value="">A coordinar</option>
+                <option>Por la mañana</option>
+                <option>Por la tarde</option>
+                <option>Por la noche</option>
+              </select>
+            </div>
+          </div>
+
+          <aside class="resumen" aria-labelledby="titulo-resumen">
+            <div class="resumen-cabeza">
+              <h3 id="titulo-resumen">Resumen del pedido</h3>
+              <p class="resumen-servicio" id="r-servicio"></p>
+              <p class="precio" id="r-precio"></p>
+            </div>
+            <div class="resumen-cuerpo">
+              <dl id="r-datos"></dl>
+              <div class="estado-pedido" id="estado-pedido" role="status">
+                <svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>
+                <span></span>
+              </div>
+              <button class="btn principal" id="enviar" type="submit"><svg class="icono" aria-hidden="true"><use href="#i-whatsapp"/></svg>Enviar pedido por WhatsApp</button>
+              <button class="btn" id="copiar" type="button"><svg class="icono" aria-hidden="true"><use href="#i-copiar"/></svg><span>Copiar resumen del pedido</span></button>
+            </div>
+          </aside>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== Pie ========== -->
+  <footer id="contacto">
+    <div class="ancho">
+      <div class="pie">
+        <div>
+          <h2>¿Tenés una duda? Escribinos</h2>
+          <p>Entrega rápida en el día y garantía en los trabajos. Contanos qué equipo tenés y qué le pasa.</p>
+        </div>
+        <div class="contacto">
+          <a href="https://wa.me/595992596451" target="_blank" rel="noopener"><svg class="icono" aria-hidden="true"><use href="#i-whatsapp"/></svg>+595 992 596 451</a>
+          <a href="https://www.instagram.com/tecnicoit.py/" target="_blank" rel="noopener"><svg class="icono" aria-hidden="true"><use href="#i-instagram"/></svg>@tecnicoit.py</a>
+        </div>
+      </div>
+      <div class="firma">
+        <div class="marca">
+          <svg aria-hidden="true"><use href="#logo"/></svg>
+          <span><b>TÉCNICO IT</b><span>SOPORTE PROFESIONAL</span></span>
+        </div>
+        <p>© <span id="anio">2026</span> TÉCNICO IT</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status"></div>
+  <noscript><p>Para ver los precios y armar tu pedido activá JavaScript, o escribinos por WhatsApp al +595 992 596 451.</p></noscript>
+
+  <script>
+  {
+    'use strict';
+
+    /* =====================================================================
+       CONFIGURACIÓN: lo único que hay que tocar para el día a día
+       ===================================================================== */
+    const CONFIG = {
+      whatsapp: '595992596451',
+
+      // Nombre de la temporada: aparece en los títulos, avisos y pedidos.
+      temporada: 'Diciembre',
+
+      // Estado de las promos para TODOS los visitantes: true = visibles, false = ocultas.
+      promosActivas: true,
+
+      // El interruptor de la página solo cambia lo que se ve en ESE navegador.
+      // Con false se quita el interruptor y manda siempre promosActivas.
+      mostrarInterruptor: true
+    };
+
+    const PC = ['PC de escritorio', 'Notebook', 'PC Gamer'];
+    const EQUIPOS = [...PC, 'PS4', 'PS5'];
+
+    const PLANES = [
+      {
+        id: 'esencial', nombre: 'PLAN ESENCIAL', precio: 100000, equipos: PC,
+        incluye: ['Limpieza interna de polvo y coolers', 'Cambio de pasta térmica estándar', 'Revisión general de funcionamiento']
+      },
+      {
+        id: 'pro', nombre: 'PLAN PRO / GAMER', precio: 160000, equipos: PC, destacado: true,
+        incluye: ['Limpieza física profunda (desarme completo)', 'Pasta térmica Arctic MX-4 en CPU y GPU', 'Optimización de BIOS, Windows y reducción de lag', 'Pruebas de temperatura antes y después']
+      },
+      {
+        id: 'full', nombre: 'PLAN FULL + UPGRADE', precio: 220000, equipos: PC,
+        incluye: ['Todo lo del Plan Pro (Arctic MX-4 + Tuning)', 'Instalación limpia de Windows + programas esenciales', 'Mano de obra incluida para instalar SSD o RAM (consultar stock de piezas disponibles)']
+      }
+    ];
+
+    const PROMOS = [
+      {
+        id: 'ps4', nombre: 'PS4 FULL', antes: 150000, precio: 130000, equipos: ['PS4'], dibujo: 'ps4',
+        incluye: ['Limpieza profunda interna', 'Pasta térmica Arctic MX-4', 'Revisión de pads y lectora']
+      },
+      {
+        id: 'ps5', nombre: 'PS5 FULL', antes: 350000, precio: 280000, equipos: ['PS5'], dibujo: 'ps5',
+        incluye: ['Desarme y limpieza total', 'Metal Líquido Conductonaut', 'Control térmico y ruido']
+      },
+      {
+        id: 'combo', nombre: `Combo Promo ${CONFIG.temporada}`, precio: 290000, equipos: PC, dibujo: 'combo',
+        subtitulo: '2 Mantenimientos Plan Pro',
+        incluye: ['Limpieza en cada equipo', 'Pasta térmica Arctic MX-4 en cada equipo', 'Tuning + testeo en cada equipo']
+      }
+    ];
+
+    // Opción sin precio fijo para lo que no entra en un plan (por ejemplo, consolas fuera de temporada).
+    const CONSULTA = { id: 'consulta', nombre: 'Consulta o presupuesto', precio: null, equipos: EQUIPOS };
+
+    /* =====================================================================
+       Utilidades
+       ===================================================================== */
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => [...document.querySelectorAll(sel)];
+    const gs = (n) => n === null ? 'A confirmar' : 'Gs. ' + String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+    const buscar = (id) => [...PLANES, ...PROMOS, CONSULTA].find((s) => s.id === id);
+    const esPromo = (id) => PROMOS.some((p) => p.id === id);
+
+    let relojToast;
+    const avisar = (texto) => {
+      $('#toast').textContent = texto;
+      $('#toast').classList.add('visible');
+      clearTimeout(relojToast);
+      relojToast = setTimeout(() => $('#toast').classList.remove('visible'), 2800);
+    };
+
+    /* =====================================================================
+       Tarjetas
+       ===================================================================== */
+    const lista = (items) => `<ul class="incluye">${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
+
+    const torre = (x, color) => `
+      <path d="M${x + 8} 30h84v126h-84z" fill="#03101B"/><path d="M${x} 22h84v126h-84z" fill="#1A4A6B"/>
+      <path d="M${x} 22h84v5h-84z" fill="#6FC5E2"/><path d="M${x + 10} 36h64v98h-64z" fill="#04111D"/>
+      <circle cx="${x + 42}" cy="62" r="20" fill="none" stroke="${color}" stroke-width="5"/><circle cx="${x + 42}" cy="109" r="20" fill="none" stroke="${color}" stroke-width="5"/>
+      <circle cx="${x + 42}" cy="62" r="6" fill="${color}"/><circle cx="${x + 42}" cy="109" r="6" fill="${color}"/>`;
+
+    const DIBUJOS = {
+      ps4: `<path d="M62 136h196l16-12-22 26H70z" fill="#041422"/>
+        <path d="M78 62h186l-18 38H54z" fill="#2F617F"/><path d="M54 100h192l-4 10H58z" fill="#00E5FF"/><path d="M58 110h184l12 26H72z" fill="#0A1C2B"/>
+        <path d="M264 62l-18 38-4 10 12 26 18-34z" fill="#071521"/><path d="M78 62h186l-2 4H76z" fill="#8CC9E2"/><path d="M196 62h6l-18 38h-6z" fill="#0A1C2B"/>
+        <path d="M88 121h74" stroke="#4A7F9E" stroke-width="4" stroke-linecap="round"/>`,
+      ps5: `<ellipse cx="164" cy="156" rx="62" ry="8" fill="#041422"/>
+        <path d="M138 26h44l6 124h-56z" fill="#071521"/><path d="M144 26h4l-3 124h-5zM174 26h4l4 124h-5z" fill="#00E5FF"/>
+        <path d="M146 12c-26 6-30 24-28 62l4 80c10 2 18 0 20-4l-2-78c0-30 2-46 6-60z" fill="url(#g-blanco)"/>
+        <path d="M176 12c26 6 30 24 28 62l-4 80c-10 2-18 0-20-4l2-78c0-30-2-46-6-60z" fill="#9DBDD3"/>`,
+      combo: torre(66, '#00E5FF') + torre(170, '#3D9BFF')
+    };
+
+    $('#lista-planes').innerHTML = PLANES.map((p) => `
+      <article class="plan ${p.destacado ? 'destacado' : ''}">
+        ${p.destacado ? '<p class="cinta">★ Destacado: el más elegido</p>' : ''}
+        <h3>${p.nombre}</h3>
+        <p class="precio">${gs(p.precio)}</p>
+        ${lista(p.incluye)}
+        <button class="btn ${p.destacado ? 'principal' : ''}" type="button" data-pedir="${p.id}" aria-label="Pedir este plan: ${p.nombre}">Pedir este plan</button>
+      </article>`).join('');
+
+    $('#lista-promos').innerHTML = PROMOS.map((p) => `
+      <article class="promo">
+        <div class="dibujo"><svg viewBox="0 0 320 170" aria-hidden="true">${DIBUJOS[p.dibujo]}</svg></div>
+        <div class="contenido">
+          <h3>${p.nombre}</h3>
+          <p class="antes">${p.antes ? `Antes <s>${gs(p.antes)}</s>` : p.subtitulo}</p>
+          <p class="precio">${gs(p.precio)}</p>
+          ${p.antes ? `<p class="ahorro">Ahorrás ${gs(p.antes - p.precio)}</p>` : '<p class="ahorro">Precio por los 2 equipos</p>'}
+          ${lista(p.incluye)}
+          <button class="btn principal" type="button" data-pedir="${p.id}" aria-label="Aprovechar promo: ${p.nombre}">Aprovechar promo</button>
+        </div>
+      </article>`).join('');
+
+    // Guirnalda de luces: se repite hasta cubrir pantallas anchas.
+    const foco = (x, y, color, clase) => `<path d="M${x - 4} ${y}h8v6h-8z" fill="#021428"/><path class="foco ${clase}" d="M${x - 5} ${y + 6}h10c5 8 1 16-5 18-6-2-10-10-5-18z" fill="${color}"/>`;
+    $('#luces').innerHTML = `<svg viewBox="0 0 180 62"><path d="M0 2q90 46 180 0" fill="none" stroke="#021428" stroke-width="3"/>${foco(28, 13, '#00E5FF', 'a')}${foco(90, 24, '#FFFFFF', 'b')}${foco(152, 13, '#5CB0FF', 'c')}</svg>`.repeat(22);
+
+    $$('[data-temporada]').forEach((el) => { el.textContent = CONFIG.temporada; });
+    $('#anio').textContent = new Date().getFullYear();
+
+    /* =====================================================================
+       Interruptor de promos de temporada
+       ===================================================================== */
+    const CLAVE = 'tecnicoit.promos';
+    let promosVisibles = CONFIG.promosActivas;
+
+    // Se guarda junto al valor de CONFIG: si el dueño lo cambia, la preferencia vieja deja de valer.
+    const leerPreferencia = () => {
+      try {
+        const g = JSON.parse(localStorage.getItem(CLAVE));
+        if (g && g.config === CONFIG.promosActivas && typeof g.visible === 'boolean') return g.visible;
+      } catch { /* almacenamiento no disponible */ }
+      return CONFIG.promosActivas;
+    };
+    const guardarPreferencia = () => {
+      try { localStorage.setItem(CLAVE, JSON.stringify({ config: CONFIG.promosActivas, visible: promosVisibles })); } catch { /* sin almacenamiento */ }
+    };
+
+    const aplicarPromos = (visible) => {
+      promosVisibles = visible;
+      $('#promos').classList.toggle('cerrada', !visible);
+      $('#promos').inert = !visible;
+      $('#interruptor-promos').setAttribute('aria-checked', String(visible));
+      $('#interruptor-promos .estado').textContent = visible ? 'ON' : 'OFF';
+      $$('[data-solo-promos]').forEach((el) => { el.hidden = !visible; });
+      const quitada = !visible && esPromo($('#servicio').value);
+      cargarServicios();
+      cargarEquipos();
+      actualizar();
+      return quitada;
+    };
+
+    const alternarPromos = () => {
+      const quitada = aplicarPromos(!promosVisibles);
+      guardarPreferencia();
+      avisar(promosVisibles ? `Promos de ${CONFIG.temporada} visibles`
+        : quitada ? 'Promos ocultas. Elegí otro servicio para tu pedido.' : `Promos de ${CONFIG.temporada} ocultas`);
+    };
+
+    /* =====================================================================
+       Formulario y resumen en tiempo real
+       ===================================================================== */
+    const form = $('#formulario');
+
+    function cargarServicios() {
+      const sel = $('#servicio');
+      const previo = sel.value;
+      const opcion = (s) => `<option value="${s.id}">${s.nombre} — ${gs(s.precio)}</option>`;
+      sel.innerHTML = '<option value="">Elegí una opción</option>'
+        + (promosVisibles ? `<optgroup label="Promos de ${CONFIG.temporada}">${PROMOS.map(opcion).join('')}</optgroup>` : '')
+        + `<optgroup label="Planes PC / Notebook">${PLANES.map(opcion).join('')}</optgroup>`
+        + `<optgroup label="Otros">${opcion(CONSULTA)}</optgroup>`;
+      sel.value = previo;
+      if (sel.selectedIndex < 0) sel.value = '';
+    }
+
+    // Solo ofrece los equipos compatibles con el servicio elegido.
+    function cargarEquipos() {
+      const sel = $('#equipo');
+      const previo = sel.value;
+      const opciones = buscar($('#servicio').value)?.equipos ?? EQUIPOS;
+      sel.innerHTML = '<option value="">Elegí una opción</option>' + opciones.map((e) => `<option>${e}</option>`).join('');
+      sel.value = opciones.length === 1 ? opciones[0] : opciones.includes(previo) ? previo : '';
+    }
+
+    const hoy = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    const leer = () => {
+      const f = new FormData(form);
+      const v = (n) => String(f.get(n) ?? '').trim();
+      const servicio = buscar(v('servicio'));
+      let dia = '';
+      if (v('dia')) {
+        const [a, m, d] = v('dia').split('-').map(Number);
+        dia = new Date(a, m - 1, d).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
+      }
+      return {
+        servicio, equipo: v('equipo'), detalle: v('detalle'), modalidad: v('modalidad'),
+        zona: $('#campo-zona').hidden ? '' : v('zona'),
+        nombre: v('nombre'), telefono: v('telefono'), diaIso: v('dia'),
+        cuando: [dia, v('horario').toLowerCase()].filter(Boolean).join(', ')
+      };
+    };
+
+    const errores = (p) => {
+      const e = {};
+      const digitos = p.telefono.replace(/\D/g, '').length;
+      if (!p.servicio) e.servicio = 'Elegí un servicio, plan o promo.';
+      if (!p.equipo) e.equipo = 'Elegí el tipo de equipo.';
+      if (!p.modalidad) e.modalidad = 'Elegí cómo querés que te atendamos.';
+      if (!p.nombre) e.nombre = 'Escribí tu nombre.';
+      if (digitos < 8 || digitos > 15 || /[^\d\s()+.-]/.test(p.telefono)) e.telefono = 'Escribí un número válido, por ejemplo 0981 123 456.';
+      if (p.diaIso && p.diaIso < hoy()) e.dia = 'Elegí un día a partir de hoy.';
+      return e;
+    };
+
+    const nombreServicio = (s) => s.id === 'combo' ? `${s.nombre}: 2 Mantenimientos Plan Pro`
+      : esPromo(s.id) ? `${s.nombre} (Promo de ${CONFIG.temporada})` : s.nombre;
+
+    const mensaje = (p) => [
+      '*NUEVO PEDIDO - TÉCNICO IT*', '',
+      `*Servicio:* ${nombreServicio(p.servicio)}`,
+      `*Precio:* ${gs(p.servicio.precio)}`,
+      `*Equipo:* ${p.equipo}`,
+      p.detalle ? `*Detalle:* ${p.detalle}` : null,
+      '',
+      `*Modalidad:* ${p.modalidad}`,
+      p.zona ? `*Zona:* ${p.zona}` : null,
+      `*Día y horario:* ${p.cuando || 'A coordinar'}`,
+      '',
+      `*Nombre:* ${p.nombre}`,
+      `*Teléfono:* ${p.telefono}`
+    ].filter((l) => l !== null).join('\n');
+
+    const enlace = (p) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(mensaje(p))}`;
+
+    const mostrarErrores = (e, campos) => campos.forEach((c) => {
+      $(`#error-${c}`).textContent = e[c] ?? '';
+      const control = c === 'modalidad' ? $('#grupo-modalidad') : $(`#${c}`);
+      if (c !== 'modalidad') control.setAttribute('aria-invalid', String(Boolean(e[c])));
+    });
+    const CAMPOS = ['servicio', 'equipo', 'modalidad', 'nombre', 'telefono', 'dia'];
+
+    const estado = (clase, icono, texto) => {
+      const el = $('#estado-pedido');
+      el.className = `estado-pedido ${clase}`;
+      el.querySelector('use').setAttribute('href', icono);
+      const span = el.querySelector('span');
+      if (span.textContent !== texto) span.textContent = texto;
+    };
+
+    function actualizar() {
+      const modalidad = new FormData(form).get('modalidad');
+      $('#campo-zona').hidden = !modalidad || modalidad === 'En el taller';
+
+      const p = leer();
+      $('#r-servicio').textContent = p.servicio ? nombreServicio(p.servicio) : 'Todavía no elegiste un servicio';
+      $('#r-precio').textContent = p.servicio ? gs(p.servicio.precio) : 'Gs. —';
+
+      const filas = [
+        ['Equipo', p.equipo], ['Detalle', p.detalle, true], ['Modalidad', p.modalidad], ['Zona', p.zona, true],
+        ['Cuándo', p.cuando || 'A coordinar'], ['Nombre', p.nombre], ['Teléfono', p.telefono]
+      ].filter(([, valor, opcional]) => valor || !opcional);
+      $('#r-datos').replaceChildren(...filas.map(([titulo, valor]) => {
+        const fila = document.createElement('div');
+        const dt = document.createElement('dt');
+        const dd = document.createElement('dd');
+        dt.textContent = titulo;
+        dd.textContent = valor || 'Sin completar';
+        if (!valor) dd.className = 'vacio';
+        fila.append(dt, dd);
+        return fila;
+      }));
+
+      const ETIQUETAS = { servicio: 'servicio', equipo: 'equipo', modalidad: 'modalidad', nombre: 'nombre', telefono: 'teléfono', dia: 'un día válido' };
+      const faltan = Object.keys(errores(p)).map((c) => ETIQUETAS[c]);
+      if (faltan.length) estado('', '#i-info', `Falta completar: ${faltan.join(', ')}.`);
+      else estado('listo', '#i-ok', 'Tu pedido está completo. Ya podés enviarlo.');
+    }
+
+    // Devuelve el pedido si está completo; si no, marca los errores y lleva al primero.
+    const validar = () => {
+      const p = leer();
+      const e = errores(p);
+      mostrarErrores(e, CAMPOS);
+      const primero = CAMPOS.find((c) => e[c]);
+      if (!primero) return p;
+      const control = primero === 'modalidad' ? $('[name=modalidad]') : $(`#${primero}`);
+      control.focus({ preventScroll: true });
+      control.scrollIntoView({ block: 'center' });
+      return null;
+    };
+
+    const copiarTexto = async (texto) => {
+      try { await navigator.clipboard.writeText(texto); return true; } catch { /* respaldo para file:// y navegadores viejos */ }
+      const t = document.createElement('textarea');
+      t.value = texto;
+      t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.append(t);
+      t.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch { /* no permitido */ }
+      t.remove();
+      return ok;
+    };
+
+    /* =====================================================================
+       Eventos
+       ===================================================================== */
+    $('#interruptor-promos').addEventListener('click', alternarPromos);
+    $('#ocultar-promos').addEventListener('click', () => {
+      alternarPromos();
+      $('#interruptor-promos').focus({ preventScroll: true });
+    });
+
+    document.addEventListener('click', (ev) => {
+      const boton = ev.target.closest('[data-pedir]');
+      if (!boton) return;
+      $('#servicio').value = boton.dataset.pedir;
+      cargarEquipos();
+      mostrarErrores({}, ['servicio', 'equipo']);
+      actualizar();
+      $('#pedido').scrollIntoView();
+      $('#servicio').focus({ preventScroll: true });
+      const s = buscar(boton.dataset.pedir);
+      avisar(`Elegiste ${s.nombre}: ${gs(s.precio)}`);
+    });
+
+    const alCambiar = (ev) => {
+      if (ev.target.id === 'servicio' && ev.type === 'change') cargarEquipos();
+      actualizar();
+      // Los errores ya marcados se corrigen mientras se escribe.
+      const c = ev.target.name;
+      if (CAMPOS.includes(c) && $(`#error-${c}`).textContent) mostrarErrores(errores(leer()), [c]);
+    };
+    form.addEventListener('input', alCambiar);
+    form.addEventListener('change', alCambiar);
+
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const p = validar();
+      if (!p) return;
+      window.open(enlace(p), '_blank', 'noopener');
+      confirmar(p, 'Tu pedido quedó listo para enviarse. Tocá «Enviar» en WhatsApp para terminar.');
+    });
+
+    function confirmar(p, texto) {
+      estado('confirmado', '#i-ok', texto);
+      const a = document.createElement('a');
+      a.href = enlace(p);
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = 'Abrir WhatsApp';
+      $('#estado-pedido span').append(' ', a);
+    }
+
+    let relojCopia;
+    $('#copiar').addEventListener('click', async () => {
+      const p = validar();
+      if (!p) return;
+      const ok = await copiarTexto(mensaje(p));
+      const etiqueta = $('#copiar span');
+      const icono = $('#copiar use');
+      etiqueta.textContent = ok ? '¡Copiado!' : 'No se pudo copiar';
+      icono.setAttribute('href', ok ? '#i-ok' : '#i-info');
+      clearTimeout(relojCopia);
+      relojCopia = setTimeout(() => {
+        etiqueta.textContent = 'Copiar resumen del pedido';
+        icono.setAttribute('href', '#i-copiar');
+      }, 2200);
+      if (ok) confirmar(p, 'Resumen copiado. Tu pedido quedó listo para enviarse: pegalo en el chat.');
+    });
+
+    const abrirMenu = (abierto) => {
+      $('#menu').classList.toggle('abierto', abierto);
+      $('#abrir-menu').setAttribute('aria-expanded', String(abierto));
+    };
+    $('#abrir-menu').addEventListener('click', () => abrirMenu(!$('#menu').classList.contains('abierto')));
+    $('#menu').addEventListener('click', (ev) => { if (ev.target.closest('a')) abrirMenu(false); });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && $('#menu').classList.contains('abierto')) { abrirMenu(false); $('#abrir-menu').focus(); }
+    });
+
+    /* =====================================================================
+       Inicio
+       ===================================================================== */
+    $('#dia').min = hoy();
+    $('#interruptor-promos').hidden = !CONFIG.mostrarInterruptor;
+    $('#ocultar-promos').hidden = !CONFIG.mostrarInterruptor;
+    aplicarPromos(CONFIG.mostrarInterruptor ? leerPreferencia() : CONFIG.promosActivas);
+  }
+  </script>
+</body>
+</html>

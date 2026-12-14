@@ -530,10 +530,16 @@
                 </div>
               </div>
             </div>
-            <div class="campo entero">
+            <div class="campo entero" id="campo-nombre">
               <label for="nombre">Nombre</label>
               <input id="nombre" name="nombre" maxlength="80" autocomplete="name" required aria-describedby="error-nombre">
               <p class="error" id="error-nombre"></p>
+            </div>
+            <!-- Se muestra con Firebase conectado: va a la app del dueño, no al mensaje de WhatsApp -->
+            <div class="campo" id="campo-telefono" hidden>
+              <label for="telefono">Teléfono</label>
+              <input id="telefono" name="telefono" type="tel" inputmode="tel" maxlength="25" autocomplete="tel" placeholder="09XX XXX XXX" required aria-describedby="error-telefono">
+              <p class="error" id="error-telefono"></p>
             </div>
             <div class="campo">
               <label for="dia">Día preferido <span class="opcional">(opcional)</span></label>
@@ -934,7 +940,7 @@
         ubicacion: viaje && punto ? enlaceMapa() : '',
         servicio, equipo: v('equipo'), detalle: v('detalle'), modalidad: v('modalidad'),
         zona: viaje ? v('zona') : '',
-        nombre: v('nombre'), diaIso: v('dia'),
+        nombre: v('nombre'), telefono: v('telefono').replace(/\s+/g, ' '), diaIso: v('dia'),
         cuando: [dia, v('horario').toLowerCase()].filter(Boolean).join(', ')
       };
     };
@@ -948,6 +954,8 @@
       else if (p.viaje && calculando) e.ubicacion = 'Esperá un momento, estamos calculando el transporte.';
       else if (p.viaje && p.transporte.lejos) e.ubicacion = 'Marcá un punto más cercano o elegí otra modalidad.';
       if (!p.nombre) e.nombre = 'Escribí tu nombre.';
+      const digitos = p.telefono.replace(/\D/g, '').length;
+      if (TecnicoIT.firebase && (digitos < 8 || digitos > 15 || /[^\d\s()+.-]/.test(p.telefono))) e.telefono = 'Escribí un número válido, por ejemplo 0981 123 456.';
       if (p.diaIso && p.diaIso < hoy()) e.dia = 'Elegí un día a partir de hoy.';
       return e;
     };
@@ -990,7 +998,7 @@
       if (c === 'ubicacion') $('#mapa').classList.toggle('con-error', Boolean(e[c]));
       else if (c !== 'modalidad') $(`#${c}`).setAttribute('aria-invalid', String(Boolean(e[c])));
     });
-    const CAMPOS = ['servicio', 'equipo', 'modalidad', 'ubicacion', 'nombre', 'dia'];
+    const CAMPOS = ['servicio', 'equipo', 'modalidad', 'ubicacion', 'nombre', 'telefono', 'dia'];
 
     const estado = (clase, icono, texto) => {
       const el = $('#estado-pedido');
@@ -1020,7 +1028,7 @@
       const filas = [
         ['Equipo', p.equipo], ['Detalle', p.detalle, true], ['Modalidad', p.modalidad], ['Zona', p.zona, true],
         ...(p.viaje ? [['Ubicación', punto ? 'Marcada en el mapa' : '']] : []),
-        ['Cuándo', p.cuando || 'A coordinar'], ['Nombre', p.nombre]
+        ['Cuándo', p.cuando || 'A coordinar'], ['Nombre', p.nombre], ...(TecnicoIT.firebase ? [['Teléfono', p.telefono]] : [])
       ].filter(([, valor, opcional]) => valor || !opcional);
       $('#r-datos').replaceChildren(...filas.map(([titulo, valor]) => {
         const fila = document.createElement('div');
@@ -1033,7 +1041,7 @@
         return fila;
       }));
 
-      const ETIQUETAS = { servicio: 'servicio', equipo: 'equipo', modalidad: 'modalidad', ubicacion: calculando ? 'cálculo del transporte' : p.transporte.lejos ? `ubicación dentro de los ${kmTexto(datos.transporte.kmMaximo)}` : 'ubicación en el mapa', nombre: 'nombre', dia: 'un día válido' };
+      const ETIQUETAS = { servicio: 'servicio', equipo: 'equipo', modalidad: 'modalidad', ubicacion: calculando ? 'cálculo del transporte' : p.transporte.lejos ? `ubicación dentro de los ${kmTexto(datos.transporte.kmMaximo)}` : 'ubicación en el mapa', nombre: 'nombre', telefono: 'teléfono', dia: 'un día válido' };
       const faltan = Object.keys(errores(p)).map((c) => ETIQUETAS[c]);
       if (faltan.length) estado('', '#i-info', `Falta completar: ${faltan.join(', ')}.`);
       else estado('listo', '#i-ok', 'Tu pedido está completo. Ya podés enviarlo.');
@@ -1125,7 +1133,7 @@
         servicio: nombreServicio(p.servicio), precio: p.servicio.precio,
         transporte: p.transporte.costo, aprox: Boolean(p.transporte.aprox), total: p.total, km: p.transporte.km ?? null,
         equipo: p.equipo, detalle: p.detalle, modalidad: p.modalidad, zona: p.zona, ubicacion: p.ubicacion,
-        cuando: p.cuando || 'A coordinar', nombre: p.nombre, estado: 'nuevo'
+        cuando: p.cuando || 'A coordinar', nombre: p.nombre, telefono: p.telefono, estado: 'nuevo'
       };
       const texto = JSON.stringify(pedido);
       if (texto === ultimoPedido) return; // tocó enviar dos veces
@@ -1179,6 +1187,8 @@
        ===================================================================== */
     $('#dia').min = hoy();
     $('#privacidad').hidden = !TecnicoIT.firebase;
+    $('#campo-telefono').hidden = !TecnicoIT.firebase;
+    $('#campo-nombre').classList.toggle('entero', !TecnicoIT.firebase);
     aplicarDatos(TecnicoIT.normalizar(leerGuardados()));
     actualizarDatos();
     // Al volver a la pestaña se revisa si el dueño cambió algo.

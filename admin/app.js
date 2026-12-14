@@ -35,9 +35,9 @@ function almacenDemo() {
   const hace = (min) => new Date(Date.now() - min * 60000);
   const comun = { aprox: false, estado: 'nuevo' };
   let pedidos = [
-    { ...comun, id: 'a', creado: hace(12), servicio: 'PS4 FULL (Promo de Diciembre)', precio: 130000, transporte: 15000, total: 145000, km: 3.9, equipo: 'PS4', detalle: 'Hace mucho ruido', modalidad: 'A domicilio', zona: 'Centro', ubicacion: 'https://maps.google.com/?q=-25.282200,-57.635100', cuando: 'por la mañana', nombre: 'Cliente de ejemplo 1' },
-    { ...comun, id: 'b', creado: hace(190), servicio: 'PLAN PRO / GAMER', precio: 160000, transporte: 0, total: 160000, km: null, equipo: 'PC Gamer', detalle: '', modalidad: 'En el taller', zona: '', ubicacion: '', cuando: 'A coordinar', nombre: 'Cliente de ejemplo 2' },
-    { ...comun, id: 'c', creado: hace(1600), servicio: 'PLAN FULL + UPGRADE', precio: 220000, transporte: 35000, total: 255000, km: 21.5, equipo: 'Notebook', detalle: 'Consulta por SSD de 1 TB', modalidad: 'Retiro y entrega coordinada', zona: 'Villa Morra', ubicacion: 'https://maps.google.com/?q=-25.295000,-57.580000', cuando: 'por la tarde', nombre: 'Cliente de ejemplo 3', estado: 'curso' }
+    { ...comun, id: 'a', creado: hace(12), servicio: 'PS4 FULL (Promo de Diciembre)', precio: 130000, transporte: 15000, total: 145000, km: 3.9, equipo: 'PS4', detalle: 'Hace mucho ruido', modalidad: 'A domicilio', zona: 'Centro', ubicacion: 'https://maps.google.com/?q=-25.282200,-57.635100', cuando: 'por la mañana', nombre: 'Cliente de ejemplo 1', telefono: '0981 555 001' },
+    { ...comun, id: 'b', creado: hace(190), servicio: 'PLAN PRO / GAMER', precio: 160000, transporte: 0, total: 160000, km: null, equipo: 'PC Gamer', detalle: '', modalidad: 'En el taller', zona: '', ubicacion: '', cuando: 'A coordinar', nombre: 'Cliente de ejemplo 2', telefono: '0981 555 002' },
+    { ...comun, id: 'c', creado: hace(1600), servicio: 'PLAN FULL + UPGRADE', precio: 220000, transporte: 35000, total: 255000, km: 21.5, equipo: 'Notebook', detalle: 'Consulta por SSD de 1 TB', modalidad: 'Retiro y entrega coordinada', zona: 'Villa Morra', ubicacion: 'https://maps.google.com/?q=-25.295000,-57.580000', cuando: 'por la tarde', nombre: 'Cliente de ejemplo 3', telefono: '0981 555 003', estado: 'curso' }
   ];
   let avisarPedidos = () => {};
   let avisarDatos = () => {};
@@ -172,11 +172,18 @@ const fecha = (d) => {
   return `${dia}, ${hora}`;
 };
 
+// Número con código de país para wa.me: 0981… y 981… son de Paraguay.
+const internacional = (t) => {
+  const n = String(t ?? '').replace(/\D/g, '');
+  return n.startsWith('0') ? `595${n.slice(1)}` : /^9\d{8}$/.test(n) ? `595${n}` : n;
+};
+
 // Los pedidos los puede escribir cualquiera desde la página: todo se escapa y solo se enlaza a Google Maps.
 const tarjetaPedido = (p) => {
   const mapaOk = /^https:\/\/maps\.google\.com\/\?q=-?[\d.]+,-?[\d.]+$/.test(p.ubicacion);
   const km = typeof p.km === 'number' ? ` (${String(p.km).replace('.', ',')} km${p.aprox ? ', aprox.' : ''})` : '';
   const filas = [
+    ['Teléfono', p.telefono ? `<a href="tel:+${internacional(p.telefono)}">${escapar(p.telefono)}</a> · <a href="https://wa.me/${internacional(p.telefono)}" target="_blank" rel="noopener">WhatsApp</a>` : ''],
     ['Equipo', escapar(p.equipo)],
     ['Detalle', escapar(p.detalle)],
     ['Modalidad', escapar(p.modalidad)],
@@ -205,7 +212,7 @@ const verPedidos = () => {
   return `<div class="filtros" role="group" aria-label="Estado de los pedidos">
       ${Object.entries(ESTADOS).map(([e, t]) => `<button type="button" data-filtro="${e}" aria-pressed="${e === filtro}"><b>${pedidos.filter((p) => p.estado === e).length}</b>${t}</button>`).join('')}
     </div>
-    <p class="ayuda">Un pedido se guarda cuando el cliente toca «Enviar» en la página. Si no te llegó el WhatsApp, puede que no lo haya mandado.</p>
+    <p class="ayuda">Un pedido se guarda cuando el cliente toca «Enviar» en la página. Si no te llegó el WhatsApp, puede que no lo haya mandado: escribile vos.</p>
     ${visibles.map(tarjetaPedido).join('') || `<p class="vacio">${filtro === 'nuevo' ? 'No hay pedidos nuevos.' : 'No hay pedidos en este estado.'}</p>`}`;
 };
 

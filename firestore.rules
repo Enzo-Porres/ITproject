@@ -14,11 +14,12 @@ service cloud.firestore {
     function pedidoValido() {
       let d = request.resource.data;
       let campos = ['servicio', 'precio', 'transporte', 'aprox', 'total', 'km', 'equipo', 'detalle',
-                    'modalidad', 'zona', 'ubicacion', 'cuando', 'nombre', 'estado', 'creado'];
+                    'modalidad', 'zona', 'ubicacion', 'cuando', 'nombre', 'telefono', 'estado', 'creado'];
       return d.keys().hasOnly(campos) && d.keys().hasAll(campos)
         && d.estado == 'nuevo'
         && d.creado == request.time
         && d.nombre.size() > 0 && texto(d.nombre, 80)
+        && d.telefono is string && d.telefono.matches('[0-9 ()+.-]{8,25}')
         && texto(d.servicio, 160) && texto(d.equipo, 40) && texto(d.detalle, 600)
         && texto(d.modalidad, 40) && texto(d.zona, 120) && texto(d.cuando, 80)
         && (d.ubicacion == '' || (texto(d.ubicacion, 80) && d.ubicacion.matches('https://maps[.]google[.]com/[?]q=-?[0-9.]+,-?[0-9.]+')))

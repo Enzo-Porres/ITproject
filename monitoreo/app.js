@@ -46,7 +46,7 @@ function almacenDemo() {
     for (let t = ahora - 24 * 3600000; t <= hasta; t += CADA_MIN * 60000) {
       const h = new Date(t).getHours();
       if (h < 7 || h > 22) continue;
-      m.push({ t: s(t), c: Math.round(Math.max(1, Math.min(100, base + Math.sin(t / 2e6) * ruido + Math.random() * ruido))), r: Math.round(48 + Math.sin(t / 5e6) * 12), d: 71, k: null, g: gpu ? Math.round(Math.max(0, Math.sin(t / 3e6) * 70)) : null, v: gpu ? Math.round(40 + Math.max(0, Math.sin(t / 3e6) * 30)) : null });
+      m.push({ t: s(t), c: Math.round(Math.max(1, Math.min(100, base + Math.sin(t / 2e6) * ruido + Math.random() * ruido))), r: Math.round(48 + Math.sin(t / 5e6) * 12), d: 71, k: null, p: Math.round(45 + Math.max(0, Math.sin(t / 2e6)) * 25), g: gpu ? Math.round(Math.max(0, Math.sin(t / 3e6) * 70)) : null, v: gpu ? Math.round(40 + Math.max(0, Math.sin(t / 3e6) * 30)) : null });
     }
     return m;
   };
@@ -61,7 +61,7 @@ function almacenDemo() {
     monitoreo: [
       { id: 'PCG7K2', visto: ahora - 4 * 60000, version: '1.0', host: 'PC-GAMER', usuario: 'PC-GAMER\\Juan', so: 'Microsoft Windows 11 Home (10.0.26100)',
         modelo: 'Placa ASUS TUF GAMING B550M-PLUS', cpuNombre: 'AMD Ryzen 5 5600 6-Core Processor', gpu: ['NVIDIA GeForce RTX 3060'], ip: '192.168.1.34',
-        encendido: s(ahora - 3.2 * 3600000), cpu: 23, ram: 61, ramTotal: 15.9, temp: null, gpuUso: 64, gpuTemp: 71,
+        encendido: s(ahora - 3.2 * 3600000), cpu: 23, ram: 61, ramTotal: 15.9, temp: null, cpuTemp: 63, gpuUso: 64, gpuTemp: 71,
         discos: [{ u: 'C:', t: 465.1, l: 182.4 }, { u: 'D:', t: 931.5, l: 64.2 }],
         fisicos: [{ n: 'Samsung SSD 980 500GB', tipo: 'SSD', bus: 'NVMe', gb: 465.8, salud: 'Healthy', temp: 41, desgaste: 3, horas: 2810 },
           { n: 'WDC WD10EZEX-08WN4A0', tipo: 'HDD', bus: 'SATA', gb: 931.5, salud: 'Warning', temp: 38, desgaste: null, horas: 31200 }],
@@ -157,6 +157,8 @@ function avisos(m) {
   }
   if (m.temp >= 85) a.push(['mal', `Temperatura del sistema muy alta: ${m.temp} °C`]);
   else if (m.temp >= 75) a.push(['alerta', `Temperatura del sistema alta: ${m.temp} °C`]);
+  if (m.cpuTemp >= 90) a.push(['mal', `Procesador muy caliente: ${m.cpuTemp} °C`]);
+  else if (m.cpuTemp >= 80) a.push(['alerta', `Procesador caliente: ${m.cpuTemp} °C`]);
   if (m.gpuTemp >= 90) a.push(['mal', `Placa de video muy caliente: ${m.gpuTemp} °C`]);
   else if (m.gpuTemp >= 82) a.push(['alerta', `Placa de video caliente: ${m.gpuTemp} °C`]);
   const av = m.antivirus ?? [];
@@ -231,7 +233,7 @@ function tarjeta(a) {
     <div class="linea"><b>${escapar(nombreEquipo(a.id))}</b><span class="codigo">${a.id}</span></div>
     <span class="suave">${escapar(completo(cliente(e?.cliente)) || (e ? 'Sin cliente' : 'No está en el inventario'))}</span>
     ${verEstado(m)}
-    ${m ? `<div class="metricas"><span>CPU <b>${m.cpu ?? '–'} %</b></span><span>RAM <b>${m.ram ?? '–'} %</b></span>${disco != null ? `<span>Disco <b>${disco} %</b></span>` : ''}${m.gpuUso != null ? `<span>GPU <b>${m.gpuUso} %${m.gpuTemp != null ? ` · ${m.gpuTemp} °C` : ''}</b></span>` : ''}${m.temp != null ? `<span>Temp. <b>${m.temp} °C</b></span>` : ''}</div>` : ''}
+    ${m ? `<div class="metricas"><span>CPU <b>${m.cpu ?? '–'} %${m.cpuTemp != null ? ` · ${m.cpuTemp} °C` : ''}</b></span><span>RAM <b>${m.ram ?? '–'} %</b></span>${disco != null ? `<span>Disco <b>${disco} %</b></span>` : ''}${m.gpuUso != null ? `<span>GPU <b>${m.gpuUso} %${m.gpuTemp != null ? ` · ${m.gpuTemp} °C` : ''}</b></span>` : ''}${m.temp != null ? `<span>Temp. <b>${m.temp} °C</b></span>` : ''}</div>` : ''}
     ${marcas(avisos(m))}</a>`;
 }
 
@@ -308,7 +310,7 @@ function grafico(muestras, clave, titulo, unidad, max) {
 }
 const graficos = (m) => m === null ? '<p class="suave">Cargando las últimas 24 horas…</p>'
   : !m.length ? '<p class="vacio">Sin reportes en las últimas 24 horas.</p>'
-  : grafico(m, 'c', 'Uso de CPU', '%', 100) + grafico(m, 'r', 'Uso de memoria RAM', '%', 100) + grafico(m, 'g', 'Uso de la placa de video (GPU)', '%', 100)
+  : grafico(m, 'c', 'Uso de CPU', '%', 100) + grafico(m, 'p', 'Temperatura de la CPU', '°C', 100) + grafico(m, 'r', 'Uso de memoria RAM', '%', 100) + grafico(m, 'g', 'Uso de la placa de video (GPU)', '%', 100)
   + grafico(m, 'v', 'Temperatura de la GPU', '°C', 100) + grafico(m, 'k', 'Temperatura del sistema (ACPI)', '°C', 100);
 
 function activarGraficos() {
@@ -372,6 +374,7 @@ function verEquipo(codigo) {
     ${m.cpu != null ? barra('CPU', m.cpu, `${m.cpu} %`, 90, 101) : ''}
     ${m.ram != null ? barra('Memoria RAM', m.ram, `${m.ram} % de ${num(m.ramTotal)} GB`, 90, 101) : ''}
     ${(m.discos ?? []).map((d) => barra(`Disco ${escapar(d.u)}`, usoDisco(d), `quedan ${num(d.l)} de ${num(d.t)} GB`)).join('')}
+    ${m.cpuTemp != null ? barra('Temperatura de la CPU', m.cpuTemp, `${m.cpuTemp} °C`, 80, 90) : ''}
     ${m.gpuUso != null ? barra('Placa de video (GPU)', m.gpuUso, `${m.gpuUso} %`, 101, 101) : ''}
     ${m.gpuTemp != null ? barra('Temperatura de la GPU', m.gpuTemp, `${m.gpuTemp} °C`, 82, 90) : ''}
     ${m.temp != null ? barra('Temperatura del sistema', m.temp, `${m.temp} °C (sensor ACPI)`, 75, 85) : ''}
@@ -434,6 +437,7 @@ function verInstalar(codigo) {
   return `<a class="volver" href="#${codigo}">‹ ${escapar(nombreEquipo(codigo))}</a>
   <section class="tarjeta"><h2>Instalar el agente</h2>
     <p>Hacelo en la PC del cliente, con internet. Funciona en Windows 10 y 11.</p>
+    <p class="suave">Para leer la temperatura del procesador también instala LibreHardwareMonitor y su driver firmado PawnIO (unos 10 MB). Si la PC ya tenía PawnIO, lo usa sin tocarlo.</p>
     <div class="datos-agente"><div><span class="suave">Código</span><span class="clave">${codigo}</span></div>
       <div><span class="suave">Clave</span><span class="clave">${verClave(a.clave)}</span></div></div>
   </section>

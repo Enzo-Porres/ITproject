@@ -8,7 +8,7 @@
 param([switch]$Prueba)
 
 $ErrorActionPreference = 'Stop'
-$VERSION = '1.1'
+$VERSION = '1.2'
 $carpeta = if ($env:TIT_CARPETA) { $env:TIT_CARPETA } else { Join-Path $env:ProgramData 'TecnicoIT' }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
@@ -108,6 +108,28 @@ $temp = Intentar {
   if ($t.Maximum -gt 15 -and $t.Maximum -lt 120) { Redondear $t.Maximum 0 } else { $null }
 }
 
+# Temperatura del procesador con LibreHardwareMonitor (lo copia el instalador, junto con
+# el driver PawnIO). Sin driver el sensor existe pero da 0, y se descarta.
+$cpuTemp = Intentar {
+  $lib = Join-Path $carpeta 'lhm\LibreHardwareMonitorLib.dll'
+  if (-not (Test-Path $lib)) { return $null }
+  [void][Reflection.Assembly]::LoadFrom($lib)
+  $pc = New-Object LibreHardwareMonitor.Hardware.Computer
+  $pc.IsCpuEnabled = $true
+  try {
+    $pc.Open()
+    $temps = @(foreach ($h in $pc.Hardware) { $h.Update(); $h.Sensors | Where-Object { "$($_.SensorType)" -eq 'Temperature' -and $_.Value -gt 0 -and $_.Value -lt 125 } })
+  } finally { $pc.Close() }
+  # Intel: CPU Package. AMD: Core (Tctl/Tdie). Si no, la mayor de los nucleos.
+  $elegido = $null
+  foreach ($patron in 'Package', 'Tctl|Tdie', 'Core Max') {
+    $elegido = $temps | Where-Object { $_.Name -match $patron } | Select-Object -First 1
+    if ($elegido) { break }
+  }
+  if (-not $elegido) { $elegido = $temps | Sort-Object Value -Descending | Select-Object -First 1 }
+  if ($elegido) { Redondear $elegido.Value 0 } else { $null }
+}
+
 $bateria = Intentar {
   $b = Get-CimInstance Win32_Battery | Select-Object -First 1
   if (-not $b) { return $null }
@@ -164,12 +186,12 @@ $estado = [ordered]@{
   gpu = @(Intentar { Get-CimInstance Win32_VideoController | ForEach-Object { Recortar $_.Name 80 } | Select-Object -First 4 } @())
   ip = (Recortar $ip)
   encendido = (Epoca $os.LastBootUpTime)
-  cpu = $cpu; ram = $ram; ramTotal = (Gb $ramTotal); temp = $temp; gpuUso = $gpuUso; gpuTemp = $gpuTemp
+  cpu = $cpu; ram = $ram; ramTotal = (Gb $ramTotal); temp = $temp; cpuTemp = $cpuTemp; gpuUso = $gpuUso; gpuTemp = $gpuTemp
   discos = $discos; fisicos = $fisicos; bateria = $bateria; antivirus = $antivirus
   parche = $parche; cortes7d = $cortes7d; pantallazos30d = $pantallazos30d
 }
 $usoDisco = ($discos | ForEach-Object { if ($_.t -gt 0) { (1 - $_.l / $_.t) * 100 } } | Measure-Object -Maximum).Maximum
-$muestra = [ordered]@{ t = (Epoca (Get-Date)); c = $cpu; r = $ram; d = (Redondear $usoDisco 0); k = $temp; g = $gpuUso; v = $gpuTemp }
+$muestra = [ordered]@{ t = (Epoca (Get-Date)); c = $cpu; r = $ram; d = (Redondear $usoDisco 0); k = $temp; p = $cpuTemp; g = $gpuUso; v = $gpuTemp }
 
 if ($Prueba) { $estado; ''; $muestra; return }
 

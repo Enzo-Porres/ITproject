@@ -372,9 +372,9 @@ function verEquipo(codigo) {
   ${lista.length ? `<section class="tarjeta"><h3>Avisos (${lista.length})</h3><ul class="avisos">${lista.map(([c, t]) => `<li class="${c}">${escapar(t)}</li>`).join('')}</ul></section>` : '<p class="marca ok" style="justify-self:start">Sin avisos: todo en orden</p>'}
   <section class="tarjeta"><h3>${encendida(m) ? 'Ahora' : 'En el último reporte'}</h3><div class="barras">
     ${m.cpu != null ? barra('CPU', m.cpu, `${m.cpu} %`, 90, 101) : ''}
+    ${m.cpuTemp != null ? barra('Temperatura de la CPU', m.cpuTemp, `${m.cpuTemp} °C`, 80, 90) : ''}
     ${m.ram != null ? barra('Memoria RAM', m.ram, `${m.ram} % de ${num(m.ramTotal)} GB`, 90, 101) : ''}
     ${(m.discos ?? []).map((d) => barra(`Disco ${escapar(d.u)}`, usoDisco(d), `quedan ${num(d.l)} de ${num(d.t)} GB`)).join('')}
-    ${m.cpuTemp != null ? barra('Temperatura de la CPU', m.cpuTemp, `${m.cpuTemp} °C`, 80, 90) : ''}
     ${m.gpuUso != null ? barra('Placa de video (GPU)', m.gpuUso, `${m.gpuUso} %`, 101, 101) : ''}
     ${m.gpuTemp != null ? barra('Temperatura de la GPU', m.gpuTemp, `${m.gpuTemp} °C`, 82, 90) : ''}
     ${m.temp != null ? barra('Temperatura del sistema', m.temp, `${m.temp} °C (sensor ACPI)`, 75, 85) : ''}

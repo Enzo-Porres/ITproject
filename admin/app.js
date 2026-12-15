@@ -35,9 +35,9 @@ function almacenDemo() {
   const hace = (min) => new Date(Date.now() - min * 60000);
   const comun = { aprox: false, estado: 'nuevo' };
   let pedidos = [
-    { ...comun, id: 'a', creado: hace(12), servicio: 'PS4 FULL (Promo de Diciembre)', precio: 130000, transporte: 15000, total: 145000, km: 3.9, equipo: 'PS4', detalle: 'Hace mucho ruido', modalidad: 'A domicilio', zona: 'Centro', ubicacion: 'https://maps.google.com/?q=-25.282200,-57.635100', cuando: 'por la mañana', nombre: 'Cliente de ejemplo 1', apellido: 'Pérez', telefono: '0981 555 001' },
+    { ...comun, id: 'a', creado: hace(12), servicio: 'PS4 FULL (Promo de Diciembre)', precio: 130000, transporte: 15000, total: 145000, km: 3.9, equipo: 'PS4', detalle: 'Hace mucho ruido', modalidad: 'A domicilio', zona: 'Centro', ubicacion: 'https://maps.google.com/?q=-25.282200,-57.635100', cuando: 'por la mañana', nombre: 'Cliente de ejemplo 1', apellido: 'Pérez', documento: '1234567', telefono: '0981 555 001' },
     { ...comun, id: 'b', creado: hace(190), servicio: 'PLAN PRO / GAMER', precio: 160000, transporte: 0, total: 160000, km: null, equipo: 'PC Gamer', detalle: '', modalidad: 'En el taller', zona: '', ubicacion: '', cuando: 'A coordinar', nombre: 'Cliente de ejemplo 2', apellido: 'Pérez', telefono: '0981 555 002' },
-    { ...comun, id: 'c', creado: hace(1600), servicio: 'PLAN FULL + UPGRADE', precio: 220000, transporte: 35000, total: 255000, km: 21.5, equipo: 'Notebook', detalle: 'Consulta por SSD de 1 TB', modalidad: 'Retiro y entrega coordinada', zona: 'Villa Morra', ubicacion: 'https://maps.google.com/?q=-25.295000,-57.580000', cuando: 'por la tarde', nombre: 'Cliente de ejemplo 3', apellido: 'Pérez', telefono: '0981 555 003', estado: 'curso' }
+    { ...comun, id: 'c', creado: hace(1600), servicio: 'PLAN FULL + UPGRADE', precio: 220000, transporte: 35000, total: 255000, km: 21.5, equipo: 'Notebook', detalle: 'Consulta por SSD de 1 TB', modalidad: 'Retiro y entrega coordinada', zona: 'Villa Morra', ubicacion: 'https://maps.google.com/?q=-25.295000,-57.580000', cuando: 'por la tarde', nombre: 'Cliente de ejemplo 3', apellido: 'Pérez', documento: '4567890', telefono: '0981 555 003', estado: 'curso' }
   ];
   let avisarPedidos = () => {};
   let avisarDatos = () => {};
@@ -85,6 +85,7 @@ let borrador = copiar(guardado); // lo que se está editando
 let pedidos = [];
 let seccion = 'pedidos';
 let filtro = 'nuevo';
+let buscado = '';                // búsqueda de pedidos por nombre, cédula o teléfono
 const abiertos = new Set();      // tarjetas desplegadas
 
 const hayCambios = () => JSON.stringify(guardado) !== JSON.stringify(borrador);
@@ -184,6 +185,7 @@ const tarjetaPedido = (p) => {
   const km = typeof p.km === 'number' ? ` (${String(p.km).replace('.', ',')} km${p.aprox ? ', aprox.' : ''})` : '';
   const filas = [
     ['Teléfono', p.telefono ? `<a href="tel:+${internacional(p.telefono)}">${escapar(p.telefono)}</a> · <a href="https://wa.me/${internacional(p.telefono)}" target="_blank" rel="noopener">WhatsApp</a>` : ''],
+    ['Cédula', escapar(/^\d{4,}$/.test(p.documento ?? '') ? p.documento.replace(/\B(?=(\d{3})+$)/g, '.') : p.documento)],
     ['Equipo', escapar(p.equipo)],
     ['Detalle', escapar(p.detalle)],
     ['Modalidad', escapar(p.modalidad)],
@@ -199,7 +201,7 @@ const tarjetaPedido = (p) => {
     : boton('curso', 'Reabrir') + boton('borrar', 'Eliminar', 'peligro');
   return `<article class="tarjeta">
     <div class="pedido-cabeza">
-      <div><h2>${escapar([p.nombre, p.apellido].filter(Boolean).join(' '))}</h2><p class="suave">${escapar(p.servicio)}</p></div>
+      <div><h2>${escapar([p.nombre, p.apellido].filter(Boolean).join(' '))}</h2><p class="suave">${escapar(p.servicio)}${buscado ? ` · ${ESTADOS[p.estado] ?? ''}` : ''}</p></div>
       <div><p class="total">${escapar(gs(p.total))}</p><p class="suave chico">${fecha(p.creado)}</p></div>
     </div>
     <dl>${filas.map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>
@@ -207,14 +209,27 @@ const tarjetaPedido = (p) => {
   </article>`;
 };
 
-const verPedidos = () => {
-  const visibles = pedidos.filter((p) => p.estado === filtro);
-  return `<div class="filtros" role="group" aria-label="Estado de los pedidos">
-      ${Object.entries(ESTADOS).map(([e, t]) => `<button type="button" data-filtro="${e}" aria-pressed="${e === filtro}"><b>${pedidos.filter((p) => p.estado === e).length}</b>${t}</button>`).join('')}
-    </div>
-    <p class="ayuda">Un pedido se guarda cuando el cliente toca «Enviar» en la página. Si no te llegó el WhatsApp, puede que no lo haya mandado: escribile vos.</p>
-    ${visibles.map(tarjetaPedido).join('') || `<p class="vacio">${filtro === 'nuevo' ? 'No hay pedidos nuevos.' : 'No hay pedidos en este estado.'}</p>`}`;
+// Busca sin importar tildes, mayúsculas ni los puntos de la cédula o los espacios del teléfono.
+const plano = (t) => String(t ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const coincidePedido = (p, q) => {
+  const texto = plano(q).trim();
+  const cifras = texto.replace(/[^0-9a-z]/g, '');
+  return plano(`${p.nombre} ${p.apellido ?? ''}`).includes(texto)
+    || (cifras.length >= 3 && [p.documento, p.telefono].some((x) => plano(x).replace(/[^0-9a-z]/g, '').includes(cifras)));
 };
+
+// Con algo escrito en el buscador se busca en todos los estados.
+const listaPedidos = () => {
+  const visibles = buscado.trim() ? pedidos.filter((p) => coincidePedido(p, buscado)) : pedidos.filter((p) => p.estado === filtro);
+  return visibles.map(tarjetaPedido).join('') || `<p class="vacio">${buscado.trim() ? 'No hay pedidos de ese cliente.' : filtro === 'nuevo' ? 'No hay pedidos nuevos.' : 'No hay pedidos en este estado.'}</p>`;
+};
+
+const verPedidos = () => `<div class="filtros" role="group" aria-label="Estado de los pedidos">
+      ${Object.entries(ESTADOS).map(([e, t]) => `<button type="button" data-filtro="${e}" aria-pressed="${e === filtro && !buscado.trim()}"><b>${pedidos.filter((p) => p.estado === e).length}</b>${t}</button>`).join('')}
+    </div>
+    <input class="buscar" type="search" id="buscar-pedido" value="${escapar(buscado)}" placeholder="Buscar por nombre, apellido o cédula" aria-label="Buscar pedidos por nombre, apellido o cédula" autocomplete="off">
+    <p class="ayuda">Un pedido se guarda cuando el cliente toca «Enviar» en la página. Si no te llegó el WhatsApp, puede que no lo haya mandado: escribile vos.</p>
+    <div class="lista-pedidos" id="lista-pedidos">${listaPedidos()}</div>`;
 
 /* =====================================================================
    Secciones: planes y promos
@@ -436,6 +451,12 @@ $('#pestanas').addEventListener('click', (ev) => {
 
 $('#contenido').addEventListener('input', (ev) => {
   const el = ev.target;
+  if (el.id === 'buscar-pedido') {
+    buscado = el.value;
+    $('#lista-pedidos').innerHTML = listaPedidos();
+    $$('[data-filtro]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtro === filtro && !buscado.trim())));
+    return;
+  }
   const grupo = el.closest('[data-equipos]');
   const conError = grupo ?? el;
   if (grupo) escribirRuta(grupo.dataset.equipos, [...grupo.querySelectorAll(':checked')].map((c) => c.value));
@@ -526,6 +547,7 @@ $('#contenido').addEventListener('click', (ev) => {
   if (!b) return;
   if (b.dataset.filtro) {
     filtro = b.dataset.filtro;
+    buscado = '';
     pintar();
     $(`[data-filtro="${filtro}"]`).focus();
   } else if (b.dataset.pedido) cambiarPedido(b);
@@ -618,7 +640,10 @@ function recibirPedidos(lista) {
   pedidosCargados = true;
   pedidos = lista;
   pintarGlobo();
-  if (seccion === 'pedidos') pintar();
+  if (seccion !== 'pedidos') return;
+  // Si está escribiendo en el buscador, se actualiza solo la lista para no sacarle el foco.
+  if (document.activeElement?.id === 'buscar-pedido') $('#lista-pedidos').innerHTML = listaPedidos();
+  else pintar();
 }
 
 if (esDemo) $('#ir-inventario').href = '../inventario/?demo';

@@ -15,12 +15,13 @@ service cloud.firestore {
       let d = request.resource.data;
       let campos = ['servicio', 'precio', 'transporte', 'aprox', 'total', 'km', 'equipo', 'detalle',
                     'modalidad', 'zona', 'ubicacion', 'cuando', 'nombre', 'telefono', 'estado', 'creado'];
-      // El apellido es opcional para no rechazar pedidos de una versión anterior de la página.
-      return d.keys().hasOnly(campos.concat(['apellido'])) && d.keys().hasAll(campos)
+      // Apellido y cédula son opcionales para no rechazar pedidos de una versión anterior de la página.
+      return d.keys().hasOnly(campos.concat(['apellido', 'documento'])) && d.keys().hasAll(campos)
         && d.estado == 'nuevo'
         && d.creado == request.time
         && d.nombre.size() > 0 && texto(d.nombre, 80)
         && (!('apellido' in d) || (texto(d.apellido, 80) && d.apellido.size() > 0))
+        && (!('documento' in d) || (d.documento is string && d.documento.matches('([0-9A-Z]{4,15})?')))
         && d.telefono is string && d.telefono.matches('[0-9 ()+.-]{8,25}')
         && texto(d.servicio, 160) && texto(d.equipo, 40) && texto(d.detalle, 600)
         && texto(d.modalidad, 40) && texto(d.zona, 120) && texto(d.cuando, 80)

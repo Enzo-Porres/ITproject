@@ -76,6 +76,13 @@ service cloud.firestore {
 
     match /agentes/{id} { allow read, write: if esDueno(); }
 
+    // Pedido de reporte inmediato. El id del documento es la clave del equipo: el agente
+    // lo lee sin cuenta porque la conoce, y nadie puede listar la colección.
+    match /solicitudes/{clave} {
+      allow get: if true;
+      allow write: if esDueno();
+    }
+
     match /monitoreo/{id} {
       allow read, delete: if esDueno();
       allow create, update: if estadoValido(id);

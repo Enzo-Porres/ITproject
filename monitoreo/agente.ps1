@@ -1,14 +1,17 @@
 # Agente de monitoreo de TECNICO IT.
-# Una tarea programada lo ejecuta cada 15 minutos como SYSTEM. Junta el estado del equipo
-# (uso de CPU, RAM y discos, salud de los discos, bateria, antivirus, cortes de luz...)
-# y lo manda a Firestore. Solo envia datos: no recibe ordenes ni permite controlar la PC.
+# Una tarea programada lo ejecuta cada minuto como SYSTEM con -Revisar: cada 15 minutos
+# junta el estado del equipo (uso de CPU, RAM y discos, temperaturas, salud de los discos,
+# bateria, antivirus, cortes de luz...) y lo manda a Firestore. En los minutos intermedios
+# solo se fija si el duenio pidio un reporte desde la app y, si lo pidio, reporta en el momento.
+# Es la unica orden que entiende: no permite controlar la PC.
 #
 #   agente.ps1           junta los datos y los envia
-#   agente.ps1 -Prueba   los muestra en pantalla sin enviarlos
-param([switch]$Prueba)
+#   agente.ps1 -Revisar  reporta solo si toca (15 min) o si se pidio un reporte
+#   agente.ps1 -Prueba   muestra los datos en pantalla sin enviarlos
+param([switch]$Prueba, [switch]$Revisar)
 
 $ErrorActionPreference = 'Stop'
-$VERSION = '1.2'
+$VERSION = '1.3'
 $carpeta = if ($env:TIT_CARPETA) { $env:TIT_CARPETA } else { Join-Path $env:ProgramData 'TecnicoIT' }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
@@ -19,6 +22,21 @@ function Redondear($n, $dec = 1) { if ($null -eq $n) { $null } else { [math]::Ro
 function Gb($bytes) { Redondear ($bytes / 1GB) 1 }
 function Epoca([datetime]$f) { [int64]($f.ToUniversalTime() - [datetime]'1970-01-01').TotalSeconds }
 function Recortar($t, $max = 190) { if ($null -eq $t) { $null } else { $s = "$t".Trim(); if ($s.Length -gt $max) { $s.Substring(0, $max) } else { $s } } }
+
+# ---------------------------------------------------------------- revisar si toca reportar
+$marcaOk = Join-Path $carpeta 'ultimo-ok.txt'
+if ($Revisar -and (Test-Path $marcaOk) -and ((Get-Date) - (Get-Item $marcaOk).LastWriteTime).TotalMinutes -lt 14.5) {
+  # Todavia no toca. El pedido se guarda en solicitudes/{clave}: solo lo lee quien conoce la clave.
+  $cfg = Get-Content (Join-Path $carpeta 'config.json') -Raw | ConvertFrom-Json
+  $url = if ($cfg.url) { $cfg.url } else { 'https://firestore.googleapis.com/v1' }
+  try {
+    $r = Invoke-WebRequest "$url/projects/$($cfg.proyecto)/databases/(default)/documents/solicitudes/$($cfg.clave)?key=$($cfg.apiKey)" -UseBasicParsing -TimeoutSec 15
+    $pedido = "$((($r.Content | ConvertFrom-Json).fields.pedido).integerValue)"
+  } catch { exit 0 }  # 404: no hay ningun pedido
+  $atendido = Join-Path $carpeta 'ultimo-pedido.txt'
+  if (-not $pedido -or ((Test-Path $atendido) -and "$(Get-Content $atendido -Raw)".Trim() -eq $pedido)) { exit 0 }
+  $pedido | Set-Content $atendido
+}
 
 # ---------------------------------------------------------------- datos
 $os = Get-CimInstance Win32_OperatingSystem
@@ -229,6 +247,7 @@ try {
   $bytes = [Text.Encoding]::UTF8.GetBytes($cuerpo)
   Invoke-RestMethod -Method Post -Uri "$url/$($base):commit?key=$($cfg.apiKey)" -ContentType 'application/json; charset=utf-8' -Body $bytes -UseBasicParsing -TimeoutSec 30 | Out-Null
   "$(Get-Date -Format s) OK" | Set-Content $registro
+  "$(Get-Date -Format s)" | Set-Content $marcaOk
   exit 0
 } catch {
   $detalle = $_.Exception.Message

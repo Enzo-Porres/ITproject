@@ -41,3 +41,7 @@
 .clave { font: 600 20px/1.4 ui-monospace, Consolas, monospace; letter-spacing: .05em; color: var(--cian); white-space: nowrap; }
 .comando { display: block; padding: 12px 14px; border-radius: 6px; background: var(--fondo); border: 1.5px solid var(--linea); font: 14px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
 .pasos { display: grid; gap: 10px; padding-left: 22px; margin: 0; }
+.estado-pedido { padding: 10px 14px; border-radius: 6px; background: #0E3350; font-weight: 600; }
+.estado-pedido::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 9px; border: 2px solid var(--cian); border-right-color: transparent; border-radius: 50%; vertical-align: -1px; animation: girar 1s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .estado-pedido::before { animation: none; } }

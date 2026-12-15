@@ -59,7 +59,7 @@ function almacenDemo() {
     ],
     agentes: [{ id: 'PCG7K2', clave: 'K7M2Q9X4H3T8W5RA' }, { id: 'OF3M9Q', clave: 'P4V8N2D6J9S3E7GB' }],
     monitoreo: [
-      { id: 'PCG7K2', visto: ahora - 4 * 60000, version: '1.0', host: 'PC-GAMER', usuario: 'PC-GAMER\\Juan', so: 'Microsoft Windows 11 Home (10.0.26100)',
+      { id: 'PCG7K2', visto: ahora - 4 * 60000, version: '1.3', host: 'PC-GAMER', usuario: 'PC-GAMER\\Juan', so: 'Microsoft Windows 11 Home (10.0.26100)',
         modelo: 'Placa ASUS TUF GAMING B550M-PLUS', cpuNombre: 'AMD Ryzen 5 5600 6-Core Processor', gpu: ['NVIDIA GeForce RTX 3060'], ip: '192.168.1.34',
         encendido: s(ahora - 3.2 * 3600000), cpu: 23, ram: 61, ramTotal: 15.9, temp: null, cpuTemp: 63, gpuUso: 64, gpuTemp: 71,
         discos: [{ u: 'C:', t: 465.1, l: 182.4 }, { u: 'D:', t: 931.5, l: 64.2 }],
@@ -86,6 +86,13 @@ function almacenDemo() {
     lote: async (ops) => {
       for (const o of ops) {
         if (o.col.includes('/')) continue;
+        if (o.col === 'solicitudes') {
+          // Modo de prueba: la PC «responde» a los 5 segundos con un reporte nuevo.
+          const a = datos.agentes.find((x) => x.clave === o.id);
+          const m = datos.monitoreo.find((x) => x.id === a?.id);
+          if (o.op === 'set' && m && Date.now() - m.visto < ENCENDIDO_MS) setTimeout(() => { m.visto = Date.now(); m.cpu = 5 + Math.round(Math.random() * 40); avisar('monitoreo'); }, 5000);
+          continue;
+        }
         const lista = datos[o.col];
         const i = lista.findIndex((x) => x.id === o.id);
         if (o.op === 'delete') { if (i >= 0) lista.splice(i, 1); if (o.col === 'monitoreo') delete dias[o.id]; continue; }
@@ -109,6 +116,9 @@ let almacen;
 let clientes = [], equipos = [], agentes = [], monitoreo = [];
 const cargados = new Set();
 let filtro = 'todos';
+// Reportes pedidos desde esta pantalla: código → hora del pedido (ms).
+const pedidos = {};
+const ESPERA_MS = 3 * 60000;
 
 const equipo = (id) => equipos.find((e) => e.id === id);
 const cliente = (id) => clientes.find((c) => c.id === id);
@@ -337,6 +347,20 @@ function activarGraficos() {
   }
 }
 
+// Botón para que la PC reporte ya, sin esperar los 15 minutos (agente 1.3 o posterior).
+function pedirReporte(codigo, m) {
+  if (!(parseFloat(m.version) >= 1.3)) return `<p class="suave chico">Para pedir reportes al momento, actualizá el agente en esa PC (opción A del instalador).</p>`;
+  const p = pedidos[codigo];
+  if (p && ms(m.visto) < p) {
+    const seg = Math.round((Date.now() - p) / 1000);
+    if (Date.now() - p < ESPERA_MS) return `<p class="estado-pedido" role="status">Reporte pedido hace ${seg < 60 ? `${seg} s` : `${Math.floor(seg / 60)} min`}. Esperando a la PC… Si está encendida, responde en menos de un minuto.</p>`;
+    delete pedidos[codigo];
+    return `<p class="error" role="status">La PC no respondió en 3 minutos: puede estar apagada o sin internet.</p>
+      <button class="btn" type="button" data-accion="pedir-reporte" data-id="${codigo}">Volver a pedir</button>`;
+  }
+  return `<button class="btn principal" type="button" data-accion="pedir-reporte" data-id="${codigo}">Pedir un reporte ahora</button>`;
+}
+
 function verEquipo(codigo) {
   const a = agentes.find((x) => x.id === codigo);
   const m = estadoDe(codigo);
@@ -355,6 +379,7 @@ function verEquipo(codigo) {
       ['Usuario', escapar(m?.usuario)],
       ['Red', m ? escapar([m.host, m.ip].filter(Boolean).join(' · ')) : '']
     ])}
+    ${a && m ? pedirReporte(codigo, m) : ''}
   </section>`;
   const acciones = `<section class="tarjeta"><h3>Opciones</h3><div class="acciones">
     <a class="btn" href="#instalar=${codigo}">Instalar o actualizar el agente</a>
@@ -478,7 +503,14 @@ function pintar() {
 }
 addEventListener('popstate', pintar);
 // La hora relativa («hace 5 min») y el estado encendida/apagada cambian solos.
-setInterval(() => { if (!$('#app').hidden && document.visibilityState === 'visible' && !document.querySelector('.grafico .tip:not([hidden])')) pintar(); }, 60000);
+let vueltas = 0;
+setInterval(() => {
+  vueltas++;
+  // Cada minuto, o cada 5 segundos mientras se espera un reporte pedido.
+  if ((vueltas % 12 && !Object.keys(pedidos).length) || $('#app').hidden || document.visibilityState !== 'visible'
+    || document.querySelector('.grafico .tip:not([hidden])')) return;
+  pintar();
+}, 5000);
 
 async function activar(codigo) {
   if (await guardarLote([{ op: 'set', col: 'agentes', id: codigo, datos: { clave: nuevaClave(), creado: new Date().toISOString() } }], 'Monitoreo activado')) ir(`instalar=${codigo}`, true);
@@ -502,16 +534,30 @@ $('#contenido').addEventListener('click', async (ev) => {
       setTimeout(() => URL.revokeObjectURL(url), 5000);
       break;
     }
+    case 'pedir-reporte': {
+      const a = agentes.find((x) => x.id === id);
+      if (!a) break;
+      const ahora = Date.now();
+      b.disabled = true;
+      if (await guardarLote([{ op: 'set', col: 'solicitudes', id: a.clave, datos: { codigo: id, pedido: ahora } }], encendida(estadoDe(id)) ? 'Reporte pedido' : 'Reporte pedido. La PC figura apagada: va a responder cuando se encienda.')) {
+        pedidos[id] = ahora;
+      }
+      pintar();
+      break;
+    }
     case 'cambiar-clave':
       if (await confirmar('La PC deja de reportar hasta que vuelvas a instalar el agente con la clave nueva. Sirve si alguien vio la clave.', 'Cambiar')) {
-        if (await guardarLote([{ op: 'set', col: 'agentes', id, datos: { clave: nuevaClave(), creado: new Date().toISOString() } }], 'Clave cambiada')) ir(`instalar=${id}`);
+        const vieja = agentes.find((x) => x.id === id)?.clave;
+        if (await guardarLote([{ op: 'set', col: 'agentes', id, datos: { clave: nuevaClave(), creado: new Date().toISOString() } },
+          ...(vieja ? [{ op: 'delete', col: 'solicitudes', id: vieja }] : [])], 'Clave cambiada')) ir(`instalar=${id}`);
       }
       break;
     case 'desactivar':
       if (await confirmar(`¿Desactivar el monitoreo de ${nombreEquipo(id)}? Se borran sus reportes y la PC deja de poder enviarlos. Para sacar el agente de la PC, usá la opción «Quitar» del instalador.`, 'Desactivar')) {
         let dias = [];
         try { dias = await almacen.listarDias(id); } catch (error) { console.error(error); }
-        const ops = [{ op: 'delete', col: 'agentes', id }, { op: 'delete', col: 'monitoreo', id }, ...dias.map((d) => ({ op: 'delete', col: `monitoreo/${id}/dias`, id: d }))];
+        const clave = agentes.find((x) => x.id === id)?.clave;
+        const ops = [{ op: 'delete', col: 'agentes', id }, { op: 'delete', col: 'monitoreo', id }, ...(clave ? [{ op: 'delete', col: 'solicitudes', id: clave }] : []), ...dias.map((d) => ({ op: 'delete', col: `monitoreo/${id}/dias`, id: d }))];
         if (await guardarLote(ops.slice(0, 450), 'Monitoreo desactivado')) ir('', true);
       }
       break;
@@ -547,6 +593,12 @@ $('#salir').addEventListener('click', () => almacen.salir());
 let escuchas = [];
 const recibir = (col) => (lista) => {
   ({ clientes: () => { clientes = lista; }, equipos: () => { equipos = lista; }, agentes: () => { agentes = lista; }, monitoreo: () => { monitoreo = lista; } })[col]();
+  if (col === 'monitoreo') {
+    for (const [codigo, p] of Object.entries(pedidos)) {
+      const m = estadoDe(codigo);
+      if (m && ms(m.visto) >= p) { delete pedidos[codigo]; avisar(`Llegó el reporte de ${nombreEquipo(codigo)}`); }
+    }
+  }
   cargados.add(col);
   // No repintar mientras se mira un punto del gráfico o se elige un equipo.
   if (document.activeElement?.id === 'elegir-equipo') return;

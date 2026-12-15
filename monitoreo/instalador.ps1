@@ -116,15 +116,16 @@ if ($LASTEXITCODE -ne 0) {
   return
 }
 
-$accion = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$agente`""
-$cada = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(15) -RepetitionInterval (New-TimeSpan -Minutes 15)
+$accion = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$agente`" -Revisar"
+# Cada minuto: el agente reporta cada 15 minutos o cuando se pide un reporte desde la app.
+$cada = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 1)
 $alEncender = New-ScheduledTaskTrigger -AtStartup
 $alEncender.Delay = 'PT2M'
 $quien = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
 $ajustes = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
   -ExecutionTimeLimit (New-TimeSpan -Minutes 5) -MultipleInstances IgnoreNew
 Register-ScheduledTask -TaskName $tarea -Action $accion -Trigger $cada, $alEncender -Principal $quien -Settings $ajustes `
-  -Description 'Envía el estado del equipo a TÉCNICO IT cada 15 minutos. Solo envía datos; no permite controlar la PC.' -Force | Out-Null
+  -Description 'Envía el estado del equipo a TÉCNICO IT cada 15 minutos, o al momento si se pide desde la app. No permite controlar la PC.' -Force | Out-Null
 
 Write-Host ''
 Decir "Listo: el equipo $codigo ya aparece en la app de monitoreo y se actualiza cada 15 minutos." Green

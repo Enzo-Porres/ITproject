@@ -530,13 +530,18 @@
                 </div>
               </div>
             </div>
-            <div class="campo entero" id="campo-nombre">
+            <div class="campo">
               <label for="nombre">Nombre</label>
-              <input id="nombre" name="nombre" maxlength="80" autocomplete="name" required aria-describedby="error-nombre">
+              <input id="nombre" name="nombre" maxlength="80" autocomplete="given-name" required aria-describedby="error-nombre">
               <p class="error" id="error-nombre"></p>
             </div>
+            <div class="campo">
+              <label for="apellido">Apellido</label>
+              <input id="apellido" name="apellido" maxlength="80" autocomplete="family-name" required aria-describedby="error-apellido">
+              <p class="error" id="error-apellido"></p>
+            </div>
             <!-- Se muestra con Firebase conectado: va a la app del dueño, no al mensaje de WhatsApp -->
-            <div class="campo" id="campo-telefono" hidden>
+            <div class="campo entero" id="campo-telefono" hidden>
               <label for="telefono">Teléfono</label>
               <input id="telefono" name="telefono" type="tel" inputmode="tel" maxlength="25" autocomplete="tel" placeholder="09XX XXX XXX" required aria-describedby="error-telefono">
               <p class="error" id="error-telefono"></p>
@@ -744,6 +749,7 @@
       });
 
       const elegido = $('#servicio').value;
+      dibujarCobertura();
       pintarTarjetas();
       cargarServicios();
       cargarEquipos();
@@ -802,7 +808,18 @@
     let ruta = null;          // { ida, vuelta, aprox } en km
     let calculando = false;
     let mapaFallo = false;
-    let mapa, pin, pedidoRuta = 0;
+    let mapa, pin, cobertura, pedidoRuta = 0;
+
+    // Círculo con la distancia máxima desde el taller. Es una guía: el límite se mide por calles.
+    function dibujarCobertura() {
+      if (!mapa) return;
+      cobertura?.remove();
+      cobertura = null;
+      const { taller } = datos.negocio;
+      const km = datos.transporte.kmMaximo;
+      if (!taller || km === null) return;
+      cobertura = L.circle(taller, { radius: km * 1000, color: '#00B8D4', weight: 2, dashArray: '6 6', fillColor: '#00E5FF', fillOpacity: .08, interactive: false }).addTo(mapa);
+    }
 
     const necesitaViaje = (modalidad) => modalidad in viajes();
     const enlaceMapa = () => `https://maps.google.com/?q=${punto.lat.toFixed(6)},${punto.lng.toFixed(6)}`;
@@ -883,6 +900,8 @@
       ]).then(() => {
         mapa = L.map('mapa', { scrollWheelZoom: false }).setView(punto ?? datos.negocio.taller ?? [-25.2867, -57.6333], 13);
         mapa.attributionControl.setPrefix(false);
+        dibujarCobertura();
+        if (!punto && cobertura) mapa.fitBounds(cobertura.getBounds(), { padding: [8, 8] });
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(mapa);
         mapa.on('click', (ev) => { const p = ev.latlng.wrap(); fijarPunto(p.lat, p.lng); });
         // La rueda del mouse hace zoom solo después de entrar al mapa, para no trabar el scroll.
@@ -908,7 +927,7 @@
       $('#fuera-zona').hidden = !(p.viaje && p.transporte.lejos);
       if (p.transporte.lejos) $('#consultar-zona').href = enlaceConsulta(p);
       let texto = 'Tocá el mapa para marcar el punto exacto. Después podés arrastrar el pin.'
-        + (datos.transporte.kmMaximo !== null ? ` Llegamos hasta ${kmTexto(datos.transporte.kmMaximo)} del taller.` : '');
+        + (datos.transporte.kmMaximo !== null ? ` Llegamos hasta ${kmTexto(datos.transporte.kmMaximo)} del taller${datos.negocio.taller ? ': el círculo marca la zona aproximada' : ''}.` : '');
       if (punto) {
         texto = calculando ? 'Calculando la distancia…'
           : p.transporte.km === undefined ? 'Ubicación marcada. Te confirmamos el costo del transporte por WhatsApp.'
@@ -940,7 +959,7 @@
         ubicacion: viaje && punto ? enlaceMapa() : '',
         servicio, equipo: v('equipo'), detalle: v('detalle'), modalidad: v('modalidad'),
         zona: viaje ? v('zona') : '',
-        nombre: v('nombre'), telefono: v('telefono').replace(/\s+/g, ' '), diaIso: v('dia'),
+        nombre: v('nombre'), apellido: v('apellido'), telefono: v('telefono').replace(/\s+/g, ' '), diaIso: v('dia'),
         cuando: [dia, v('horario').toLowerCase()].filter(Boolean).join(', ')
       };
     };
@@ -954,6 +973,7 @@
       else if (p.viaje && calculando) e.ubicacion = 'Esperá un momento, estamos calculando el transporte.';
       else if (p.viaje && p.transporte.lejos) e.ubicacion = 'Marcá un punto más cercano o elegí otra modalidad.';
       if (!p.nombre) e.nombre = 'Escribí tu nombre.';
+      if (!p.apellido) e.apellido = 'Escribí tu apellido.';
       const digitos = p.telefono.replace(/\D/g, '').length;
       if (TecnicoIT.firebase && (digitos < 8 || digitos > 15 || /[^\d\s()+.-]/.test(p.telefono))) e.telefono = 'Escribí un número válido, por ejemplo 0981 123 456.';
       if (p.diaIso && p.diaIso < hoy()) e.dia = 'Elegí un día a partir de hoy.';
@@ -980,7 +1000,7 @@
       p.ubicacion ? `*Ubicación:* ${p.ubicacion}` : null,
       `*Día y horario:* ${p.cuando || 'A coordinar'}`,
       '',
-      `*Nombre:* ${p.nombre}`
+      `*Nombre:* ${p.nombre} ${p.apellido}`
     ].filter((l) => l !== null).join('\n');
 
     const enlace = (p) => `https://wa.me/${datos.negocio.whatsapp}?text=${encodeURIComponent(mensaje(p))}`;
@@ -998,7 +1018,7 @@
       if (c === 'ubicacion') $('#mapa').classList.toggle('con-error', Boolean(e[c]));
       else if (c !== 'modalidad') $(`#${c}`).setAttribute('aria-invalid', String(Boolean(e[c])));
     });
-    const CAMPOS = ['servicio', 'equipo', 'modalidad', 'ubicacion', 'nombre', 'telefono', 'dia'];
+    const CAMPOS = ['servicio', 'equipo', 'modalidad', 'ubicacion', 'nombre', 'apellido', 'telefono', 'dia'];
 
     const estado = (clase, icono, texto) => {
       const el = $('#estado-pedido');
@@ -1028,7 +1048,7 @@
       const filas = [
         ['Equipo', p.equipo], ['Detalle', p.detalle, true], ['Modalidad', p.modalidad], ['Zona', p.zona, true],
         ...(p.viaje ? [['Ubicación', punto ? 'Marcada en el mapa' : '']] : []),
-        ['Cuándo', p.cuando || 'A coordinar'], ['Nombre', p.nombre], ...(TecnicoIT.firebase ? [['Teléfono', p.telefono]] : [])
+        ['Cuándo', p.cuando || 'A coordinar'], ['Nombre', [p.nombre, p.apellido].filter(Boolean).join(' ')], ...(TecnicoIT.firebase ? [['Teléfono', p.telefono]] : [])
       ].filter(([, valor, opcional]) => valor || !opcional);
       $('#r-datos').replaceChildren(...filas.map(([titulo, valor]) => {
         const fila = document.createElement('div');
@@ -1041,7 +1061,7 @@
         return fila;
       }));
 
-      const ETIQUETAS = { servicio: 'servicio', equipo: 'equipo', modalidad: 'modalidad', ubicacion: calculando ? 'cálculo del transporte' : p.transporte.lejos ? `ubicación dentro de los ${kmTexto(datos.transporte.kmMaximo)}` : 'ubicación en el mapa', nombre: 'nombre', telefono: 'teléfono', dia: 'un día válido' };
+      const ETIQUETAS = { servicio: 'servicio', equipo: 'equipo', modalidad: 'modalidad', ubicacion: calculando ? 'cálculo del transporte' : p.transporte.lejos ? `ubicación dentro de los ${kmTexto(datos.transporte.kmMaximo)}` : 'ubicación en el mapa', nombre: 'nombre', apellido: 'apellido', telefono: 'teléfono', dia: 'un día válido' };
       const faltan = Object.keys(errores(p)).map((c) => ETIQUETAS[c]);
       if (faltan.length) estado('', '#i-info', `Falta completar: ${faltan.join(', ')}.`);
       else estado('listo', '#i-ok', 'Tu pedido está completo. Ya podés enviarlo.');
@@ -1133,7 +1153,7 @@
         servicio: nombreServicio(p.servicio), precio: p.servicio.precio,
         transporte: p.transporte.costo, aprox: Boolean(p.transporte.aprox), total: p.total, km: p.transporte.km ?? null,
         equipo: p.equipo, detalle: p.detalle, modalidad: p.modalidad, zona: p.zona, ubicacion: p.ubicacion,
-        cuando: p.cuando || 'A coordinar', nombre: p.nombre, telefono: p.telefono, estado: 'nuevo'
+        cuando: p.cuando || 'A coordinar', nombre: p.nombre, apellido: p.apellido, telefono: p.telefono, estado: 'nuevo'
       };
       const texto = JSON.stringify(pedido);
       if (texto === ultimoPedido) return; // tocó enviar dos veces
@@ -1188,7 +1208,6 @@
     $('#dia').min = hoy();
     $('#privacidad').hidden = !TecnicoIT.firebase;
     $('#campo-telefono').hidden = !TecnicoIT.firebase;
-    $('#campo-nombre').classList.toggle('entero', !TecnicoIT.firebase);
     aplicarDatos(TecnicoIT.normalizar(leerGuardados()));
     actualizarDatos();
     // Al volver a la pestaña se revisa si el dueño cambió algo.

@@ -35,9 +35,9 @@ function almacenDemo() {
   const hace = (min) => new Date(Date.now() - min * 60000);
   const comun = { aprox: false, estado: 'nuevo' };
   let pedidos = [
-    { ...comun, id: 'a', creado: hace(12), servicio: 'PS4 FULL (Promo de Diciembre)', precio: 130000, transporte: 15000, total: 145000, km: 3.9, equipo: 'PS4', detalle: 'Hace mucho ruido', modalidad: 'A domicilio', zona: 'Centro', ubicacion: 'https://maps.google.com/?q=-25.282200,-57.635100', cuando: 'por la mañana', nombre: 'Cliente de ejemplo 1', telefono: '0981 555 001' },
-    { ...comun, id: 'b', creado: hace(190), servicio: 'PLAN PRO / GAMER', precio: 160000, transporte: 0, total: 160000, km: null, equipo: 'PC Gamer', detalle: '', modalidad: 'En el taller', zona: '', ubicacion: '', cuando: 'A coordinar', nombre: 'Cliente de ejemplo 2', telefono: '0981 555 002' },
-    { ...comun, id: 'c', creado: hace(1600), servicio: 'PLAN FULL + UPGRADE', precio: 220000, transporte: 35000, total: 255000, km: 21.5, equipo: 'Notebook', detalle: 'Consulta por SSD de 1 TB', modalidad: 'Retiro y entrega coordinada', zona: 'Villa Morra', ubicacion: 'https://maps.google.com/?q=-25.295000,-57.580000', cuando: 'por la tarde', nombre: 'Cliente de ejemplo 3', telefono: '0981 555 003', estado: 'curso' }
+    { ...comun, id: 'a', creado: hace(12), servicio: 'PS4 FULL (Promo de Diciembre)', precio: 130000, transporte: 15000, total: 145000, km: 3.9, equipo: 'PS4', detalle: 'Hace mucho ruido', modalidad: 'A domicilio', zona: 'Centro', ubicacion: 'https://maps.google.com/?q=-25.282200,-57.635100', cuando: 'por la mañana', nombre: 'Cliente de ejemplo 1', apellido: 'Pérez', telefono: '0981 555 001' },
+    { ...comun, id: 'b', creado: hace(190), servicio: 'PLAN PRO / GAMER', precio: 160000, transporte: 0, total: 160000, km: null, equipo: 'PC Gamer', detalle: '', modalidad: 'En el taller', zona: '', ubicacion: '', cuando: 'A coordinar', nombre: 'Cliente de ejemplo 2', apellido: 'Pérez', telefono: '0981 555 002' },
+    { ...comun, id: 'c', creado: hace(1600), servicio: 'PLAN FULL + UPGRADE', precio: 220000, transporte: 35000, total: 255000, km: 21.5, equipo: 'Notebook', detalle: 'Consulta por SSD de 1 TB', modalidad: 'Retiro y entrega coordinada', zona: 'Villa Morra', ubicacion: 'https://maps.google.com/?q=-25.295000,-57.580000', cuando: 'por la tarde', nombre: 'Cliente de ejemplo 3', apellido: 'Pérez', telefono: '0981 555 003', estado: 'curso' }
   ];
   let avisarPedidos = () => {};
   let avisarDatos = () => {};
@@ -199,7 +199,7 @@ const tarjetaPedido = (p) => {
     : boton('curso', 'Reabrir') + boton('borrar', 'Eliminar', 'peligro');
   return `<article class="tarjeta">
     <div class="pedido-cabeza">
-      <div><h2>${escapar(p.nombre)}</h2><p class="suave">${escapar(p.servicio)}</p></div>
+      <div><h2>${escapar([p.nombre, p.apellido].filter(Boolean).join(' '))}</h2><p class="suave">${escapar(p.servicio)}</p></div>
       <div><p class="total">${escapar(gs(p.total))}</p><p class="suave chico">${fecha(p.creado)}</p></div>
     </div>
     <dl>${filas.map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>

@@ -38,8 +38,8 @@ function almacenDemo() {
   const fecha = (meses) => new Date(hoy.getFullYear(), hoy.getMonth() - meses, hoy.getDate()).toLocaleDateString('sv');
   const datos = {
     clientes: [
-      { id: 'c1', nombre: 'Cliente de ejemplo 1', telefono: '0981 555 001', notas: '' },
-      { id: 'c2', nombre: 'Cliente de ejemplo 2', telefono: '0981 555 002', notas: 'Oficina contable, 3 puestos' }
+      { id: 'c1', nombre: 'Cliente de ejemplo 1', apellido: 'Pérez', telefono: '0981 555 001', notas: '' },
+      { id: 'c2', nombre: 'Cliente de ejemplo 2', apellido: 'Gómez', telefono: '0981 555 002', notas: 'Oficina contable, 3 puestos' }
     ],
     equipos: [
       { id: 'PCG7K2', cliente: 'c1', nombre: 'PC Gamer', tipo: 'PC de escritorio', entregado: fecha(11), notas: '' },
@@ -70,8 +70,8 @@ function almacenDemo() {
       new Set(ops.map((o) => o.col)).forEach(avisar);
     },
     leerPedidos: async () => [
-      { nombre: 'Cliente de ejemplo 3', telefono: '0981 555 003', equipo: 'Notebook' },
-      { nombre: 'Cliente de ejemplo 4', telefono: '0981 555 004', equipo: 'PC Gamer' }
+      { nombre: 'Cliente de ejemplo 3', apellido: 'Benítez', telefono: '0981 555 003', equipo: 'Notebook' },
+      { nombre: 'Cliente de ejemplo 4', apellido: 'Duarte', telefono: '0981 555 004', equipo: 'PC Gamer' }
     ]
   };
 }
@@ -109,6 +109,9 @@ const nuevoCodigo = () => {
 const nuevoId = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => ALFABETO[b % ALFABETO.length]).join('');
 
 const cliente = (id) => clientes.find((c) => c.id === id);
+// Nombre completo de un cliente o de un pedido (los anteriores al apellido no lo tienen).
+const completo = (c) => [c?.nombre, c?.apellido].filter(Boolean).join(' ');
+const porCliente = (a, b) => completo(a).localeCompare(completo(b), 'es');
 const equipo = (id) => equipos.find((e) => e.id === id);
 const componentesDe = (id) => componentes.filter((c) => c.equipo === id);
 const nombreComp = (c) => [c.marca, c.modelo].filter(Boolean).join(' ') || c.tipo;
@@ -195,7 +198,7 @@ const tarjetaEquipo = (e) => {
   const cl = cliente(e.cliente);
   const n = componentesDe(e.id).length;
   return `<a class="tarjeta" href="#${e.id}"><div class="linea"><b>${escapar(e.nombre)}</b><span class="codigo">${e.id}</span></div>
-    <span class="suave">${escapar(cl?.nombre ?? 'Sin cliente')} · ${escapar(e.tipo)} · ${n} ${n === 1 ? 'componente' : 'componentes'}</span></a>`;
+    <span class="suave">${escapar(completo(cl) || 'Sin cliente')} · ${escapar(e.tipo)} · ${n} ${n === 1 ? 'componente' : 'componentes'}</span></a>`;
 };
 const tarjetaComponente = (c, conEquipo = true) => {
   const e = equipo(c.equipo);
@@ -215,7 +218,7 @@ const codigoLibre = (texto) => {
 function resultados() {
   const q = busqueda[seccion];
   if (seccion === 'equipos') {
-    const lista = equipos.filter((e) => coincide(q, e.nombre, e.id, e.tipo, cliente(e.cliente)?.nombre,
+    const lista = equipos.filter((e) => coincide(q, e.nombre, e.id, e.tipo, completo(cliente(e.cliente)),
       ...componentesDe(e.id).flatMap((c) => [c.id, nombreComp(c), c.serie]))).sort(porNombre);
     return codigoLibre(q) + (lista.length ? lista.map(tarjetaEquipo).join('')
       : `<p class="vacio">${equipos.length ? 'No hay equipos que coincidan.' : 'Todavía no hay equipos. Tocá «Nuevo equipo» para cargar el primero.'}</p>`);
@@ -226,10 +229,10 @@ function resultados() {
       .sort((a, b) => a.tipo.localeCompare(b.tipo, 'es') || nombreComp(a).localeCompare(nombreComp(b), 'es'));
     return codigoLibre(q) + (lista.length ? lista.map((c) => tarjetaComponente(c)).join('') : '<p class="vacio">No hay componentes en esta lista.</p>');
   }
-  const lista = clientes.filter((c) => coincide(q, c.nombre, c.telefono, c.notas)).sort(porNombre);
+  const lista = clientes.filter((c) => coincide(q, completo(c), c.telefono, c.notas)).sort(porCliente);
   return lista.length ? lista.map((c) => {
     const n = equipos.filter((e) => e.cliente === c.id).length;
-    return `<a class="tarjeta" href="#cliente=${encodeURIComponent(c.id)}"><b>${escapar(c.nombre)}</b>
+    return `<a class="tarjeta" href="#cliente=${encodeURIComponent(c.id)}"><b>${escapar(completo(c))}</b>
       <span class="suave">${[escapar(c.telefono), `${n} ${n === 1 ? 'equipo' : 'equipos'}`].filter(Boolean).join(' · ')}</span></a>`;
   }).join('') : `<p class="vacio">${clientes.length ? 'No hay clientes que coincidan.' : 'Todavía no hay clientes.'}</p>`;
 }
@@ -261,7 +264,7 @@ function verEquipo(e) {
   <section class="tarjeta">
     <div class="linea"><h2>${escapar(e.nombre)}</h2><span class="codigo">${e.id}</span></div>
     ${filas([
-      ['Cliente', cl ? `<a href="#cliente=${encodeURIComponent(cl.id)}">${escapar(cl.nombre)}</a>` : 'Sin cliente'],
+      ['Cliente', cl ? `<a href="#cliente=${encodeURIComponent(cl.id)}">${escapar(completo(cl))}</a>` : 'Sin cliente'],
       ['Teléfono', contacto(cl?.telefono)],
       ['Tipo', escapar(e.tipo)],
       ['Entregado', verFecha(e.entregado)],
@@ -305,7 +308,7 @@ function verComponente(c) {
   <section class="tarjeta"><h3>${c.estado === 'retirado' ? 'Volver a usar' : 'Mover'}</h3>
     <div class="mover"><div class="campo"><label for="destino">Pasar a</label><select id="destino">
       ${c.equipo || c.estado === 'retirado' ? '<option value="">En stock (sin equipo)</option>' : ''}
-      ${destinos.map((x) => `<option value="${x.id}">${escapar(x.nombre)}${cliente(x.cliente) ? ` (${escapar(cliente(x.cliente).nombre)})` : ''}</option>`).join('')}
+      ${destinos.map((x) => `<option value="${x.id}">${escapar(x.nombre)}${cliente(x.cliente) ? ` (${escapar(completo(cliente(x.cliente)))})` : ''}</option>`).join('')}
     </select></div><button class="btn" type="button" data-accion="mover" data-id="${c.id}">Mover</button></div>
     <div class="acciones">
       ${c.estado !== 'retirado' ? `<button class="btn" type="button" data-accion="retirar" data-id="${c.id}">Retirar (dañado o devuelto)</button>` : ''}
@@ -318,7 +321,7 @@ function verComponente(c) {
 function verCliente(cl) {
   const suyos = equipos.filter((e) => e.cliente === cl.id).sort(porNombre);
   return `<a class="volver" href="#" data-accion="a-clientes">‹ Clientes</a>
-  <section class="tarjeta"><h2>${escapar(cl.nombre)}</h2>
+  <section class="tarjeta"><h2>${escapar(completo(cl))}</h2>
     ${filas([['Teléfono', contacto(cl.telefono)], ['Notas', escapar(cl.notas)]])}
     <div class="acciones"><a class="btn" href="#editar=cliente:${encodeURIComponent(cl.id)}">Editar</a>
       <button class="btn peligro" type="button" data-accion="borrar-cliente" data-id="${escapar(cl.id)}">Eliminar</button></div>
@@ -349,7 +352,7 @@ const campoCodigo = (codigo, fijo) => entrada('codigo', 'Código de la etiqueta'
 });
 const desdePedido = () => `<div class="campo"><label for="f-pedido">Tomar los datos de un pedido <span class="suave">(opcional)</span></label>
   <select id="f-pedido" data-pedidos><option value="">${pedidosRecientes ? 'Elegí un pedido' : 'Cargando pedidos…'}</option>
-  ${(pedidosRecientes ?? []).map((p, i) => `<option value="${i}">${escapar(p.nombre)} · ${escapar(p.telefono || 'sin teléfono')} · ${escapar(p.equipo)}</option>`).join('')}</select></div>`;
+  ${(pedidosRecientes ?? []).map((p, i) => `<option value="${i}">${escapar(completo(p))} · ${escapar(p.telefono || 'sin teléfono')} · ${escapar(p.equipo)}</option>`).join('')}</select></div>`;
 
 function verForm({ tipo, id, p }) {
   const titulo = { equipo: 'equipo', componente: 'componente', cliente: 'cliente' }[tipo];
@@ -360,16 +363,16 @@ function verForm({ tipo, id, p }) {
   const codigo = id ?? (limpiarCodigo(p.get('codigo') ?? '') || nuevoCodigo());
   let cuerpo;
   if (tipo === 'cliente') {
-    cuerpo = `${id ? '' : desdePedido()}${entrada('nombre', 'Nombre', v.nombre, { req: true, max: 80 })}
+    cuerpo = `${id ? '' : desdePedido()}<div class="fila">${entrada('nombre', 'Nombre', v.nombre, { req: true, max: 80 })}${entrada('apellido', 'Apellido', v.apellido, { max: 80, ayuda: 'Si es una empresa, dejalo vacío.' })}</div>
       ${entrada('telefono', 'Teléfono', v.telefono, { tipo: 'tel', max: 25 })}${entrada('notas', 'Notas', v.notas, { tipo: 'area' })}`;
   } else if (tipo === 'equipo') {
     const elegido = v.cliente ?? p.get('cliente') ?? '';
     cuerpo = `${campoCodigo(codigo, Boolean(id) || p.has('codigo'))}
       ${entrada('nombre', 'Nombre del equipo', v.nombre, { req: true, max: 80, ayuda: 'Por ejemplo: PC Gamer de Juan, Notebook de la oficina.' })}
       ${elegir('cliente', 'Cliente', `<option value="">Sin cliente</option><option value="__nuevo">+ Cliente nuevo</option>
-        ${[...clientes].sort(porNombre).map((c) => `<option value="${escapar(c.id)}" ${c.id === elegido ? 'selected' : ''}>${escapar(c.nombre)}</option>`).join('')}`)}
+        ${[...clientes].sort(porCliente).map((c) => `<option value="${escapar(c.id)}" ${c.id === elegido ? 'selected' : ''}>${escapar(completo(c))}</option>`).join('')}`)}
       <fieldset class="nuevo-cliente" id="nuevo-cliente" hidden><legend>Cliente nuevo</legend>${desdePedido()}
-        ${entrada('cnombre', 'Nombre del cliente', '', { max: 80 })}${entrada('ctelefono', 'Teléfono', '', { tipo: 'tel', max: 25 })}</fieldset>
+        <div class="fila">${entrada('cnombre', 'Nombre del cliente', '', { max: 80 })}${entrada('capellido', 'Apellido', '', { max: 80 })}</div>${entrada('ctelefono', 'Teléfono', '', { tipo: 'tel', max: 25 })}</fieldset>
       <div class="fila">${elegir('tipo', 'Tipo', opciones(TIPOS_EQUIPO, v.tipo))}${entrada('entregado', 'Fecha de entrega', v.entregado ?? (id ? '' : hoy()), { tipo: 'date' })}</div>
       ${entrada('notas', 'Notas', v.notas, { tipo: 'area' })}`;
   } else {
@@ -380,7 +383,7 @@ function verForm({ tipo, id, p }) {
       ${entrada('detalle', 'Detalle', v.detalle, { max: 80, ayuda: 'Capacidad, velocidad o lo que lo identifique: 16 GB DDR4 3200, 1 TB NVMe, 650 W.' })}
       ${entrada('serie', 'Número de serie', v.serie, { max: 60 })}
       ${v.estado === 'retirado' ? '' : elegir('equipo', 'Equipo', `<option value="">En stock (sin equipo)</option>
-        ${[...equipos].sort(porNombre).map((e) => `<option value="${e.id}" ${e.id === donde ? 'selected' : ''}>${escapar(e.nombre)}${cliente(e.cliente) ? ` (${escapar(cliente(e.cliente).nombre)})` : ''}</option>`).join('')}`)}
+        ${[...equipos].sort(porNombre).map((e) => `<option value="${e.id}" ${e.id === donde ? 'selected' : ''}>${escapar(e.nombre)}${cliente(e.cliente) ? ` (${escapar(completo(cliente(e.cliente)))})` : ''}</option>`).join('')}`)}
       <div class="fila">${entrada('instalado', 'Fecha de instalación', v.instalado ?? (id ? '' : hoy()), { tipo: 'date', ayuda: 'La garantía se cuenta desde esta fecha.' })}
         ${entrada('garantia', 'Garantía en meses', v.garantia ?? '', { tipo: 'number', extra: 'min="0" max="120" inputmode="numeric"' })}</div>
       ${entrada('proveedor', 'Proveedor', v.proveedor, { max: 80 })}
@@ -405,7 +408,7 @@ async function guardarForm(form) {
     if (!d.nombre) return error('Escribí el nombre del cliente.', 'nombre');
     if (!telOk(d.telefono)) return error('El teléfono solo puede tener números y espacios.', 'telefono');
     const cid = id || nuevoId();
-    ops.push({ op: id ? 'update' : 'set', col: 'clientes', id: cid, datos: { nombre: d.nombre, telefono: d.telefono, notas: d.notas, ...(id ? {} : { creado: new Date().toISOString() }) } });
+    ops.push({ op: id ? 'update' : 'set', col: 'clientes', id: cid, datos: { nombre: d.nombre, apellido: d.apellido, telefono: d.telefono, notas: d.notas, ...(id ? {} : { creado: new Date().toISOString() }) } });
     destino = `cliente=${encodeURIComponent(cid)}`;
   } else {
     const codigo = limpiarCodigo(d.codigo);
@@ -420,7 +423,7 @@ async function guardarForm(form) {
         if (!d.cnombre) return error('Escribí el nombre del cliente nuevo.', 'cnombre');
         if (!telOk(d.ctelefono)) return error('El teléfono solo puede tener números y espacios.', 'ctelefono');
         cid = nuevoId();
-        ops.push({ op: 'set', col: 'clientes', id: cid, datos: { nombre: d.cnombre, telefono: d.ctelefono, notas: '', creado: new Date().toISOString() } });
+        ops.push({ op: 'set', col: 'clientes', id: cid, datos: { nombre: d.cnombre, apellido: d.capellido, telefono: d.ctelefono, notas: '', creado: new Date().toISOString() } });
       }
       const datos = { nombre: d.nombre, cliente: cid, tipo: d.tipo, entregado: d.entregado, notas: d.notas };
       ops.push(id ? { op: 'update', col: 'equipos', id, datos } : { op: 'set', col: 'equipos', id: codigo, datos: { ...datos, creado: new Date().toISOString() } });
@@ -557,7 +560,7 @@ async function cargarPedidos() {
   try {
     const vistos = new Set();
     pedidosRecientes = (await almacen.leerPedidos()).filter((p) => {
-      const clave = `${sinTildes(p.nombre)}|${String(p.telefono ?? '').replace(/\D/g, '')}`;
+      const clave = `${sinTildes(completo(p))}|${String(p.telefono ?? '').replace(/\D/g, '')}`;
       if (vistos.has(clave)) return false;
       vistos.add(clave);
       return true;
@@ -608,8 +611,9 @@ $('#contenido').addEventListener('change', (ev) => {
   if (t.dataset.pedidos !== undefined && t.value !== '') {
     const p = pedidosRecientes[Number(t.value)];
     const caja = t.closest('fieldset') ?? t.closest('form');
-    const [n, tel] = caja.id === 'nuevo-cliente' ? ['cnombre', 'ctelefono'] : ['nombre', 'telefono'];
+    const [n, ap, tel] = caja.id === 'nuevo-cliente' ? ['cnombre', 'capellido', 'ctelefono'] : ['nombre', 'apellido', 'telefono'];
     caja.querySelector(`[name=${n}]`).value = p.nombre ?? '';
+    caja.querySelector(`[name=${ap}]`).value = p.apellido ?? '';
     caja.querySelector(`[name=${tel}]`).value = p.telefono ?? '';
   }
   const k = t.dataset.etq;
@@ -675,7 +679,7 @@ $('#contenido').addEventListener('click', async (ev) => {
     case 'borrar-cliente': {
       const suyos = equipos.filter((e) => e.cliente === id);
       if (suyos.length) { avisar('Primero eliminá sus equipos o pasalos a otro cliente.'); break; }
-      if (await confirmar(`¿Eliminar a ${cliente(id)?.nombre}?`, 'Eliminar') && await guardarLote([{ op: 'delete', col: 'clientes', id }], 'Cliente eliminado')) {
+      if (await confirmar(`¿Eliminar a ${completo(cliente(id))}?`, 'Eliminar') && await guardarLote([{ op: 'delete', col: 'clientes', id }], 'Cliente eliminado')) {
         seccion = 'clientes'; ir('', true);
       }
       break;

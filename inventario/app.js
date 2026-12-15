@@ -283,6 +283,7 @@ function verEquipo(e) {
     <div class="acciones">
       <a class="btn" href="#editar=equipo:${e.id}">Editar</a>
       <button class="btn" type="button" data-accion="imprimir-equipo" data-id="${e.id}">Imprimir etiquetas</button>
+      <a class="btn" href="../monitoreo/${esDemo ? '?demo' : ''}#${e.id}">Monitoreo</a>
       <button class="btn peligro" type="button" data-accion="borrar-equipo" data-id="${e.id}">Eliminar</button>
     </div>
   </section>
@@ -738,6 +739,7 @@ const recibir = (col) => (lista) => {
 };
 
 if (esDemo) $('#ir-pedidos').href = '../admin/?demo';
+if (esDemo) $('#ir-monitoreo').href = '../monitoreo/?demo';
 leerPublicado?.().then((d) => { if (d?.negocio?.whatsapp) whatsappNegocio = d.negocio.whatsapp; }).catch(() => {});
 
 try {

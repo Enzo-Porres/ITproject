@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es-PY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TÉCNICO IT: monitoreo</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#050D16">
+  <meta name="apple-mobile-web-app-title" content="Monitoreo IT">
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="apple-touch-icon" href="../admin/icono-180.png">
+  <link rel="icon" href="../admin/icono-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Chakra+Petch:wght@600;700&display=swap">
+  <link rel="stylesheet" href="../admin/estilo.css">
+  <link rel="stylesheet" href="../inventario/estilo.css">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <!-- Ingreso: las mismas cuentas que la app del dueño -->
+  <main class="ingreso" id="ingreso" hidden>
+    <img src="../admin/icono-180.png" width="84" height="84" alt="">
+    <h1>Monitoreo de TÉCNICO IT</h1>
+    <form id="form-ingreso">
+      <div class="campo"><label for="correo">Correo</label><input id="correo" type="email" autocomplete="username" required></div>
+      <div class="campo"><label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="current-password" required></div>
+      <p class="error" id="error-ingreso" role="alert"></p>
+      <button class="btn principal" type="submit">Ingresar</button>
+      <button class="enlace" id="olvide" type="button">Olvidé mi contraseña</button>
+    </form>
+  </main>
+
+  <p class="cargando" id="cargando" role="status">Cargando…</p>
+
+  <div id="app" hidden>
+    <header class="cabecera">
+      <h1>Monitoreo</h1>
+      <a href="../inventario/" id="ir-inventario">Inventario</a>
+      <button class="enlace" id="salir" type="button">Salir</button>
+    </header>
+    <p class="aviso-demo" id="aviso-demo" hidden><b>Modo de prueba.</b> Los datos son ejemplos y se borran al recargar.</p>
+    <main id="contenido"></main>
+  </div>
+
+  <dialog id="dialogo" aria-labelledby="dialogo-texto">
+    <p id="dialogo-texto"></p>
+    <form method="dialog"><button class="btn" value="no">Volver</button><button class="btn peligro" value="si" id="dialogo-si"></button></form>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="../datos.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

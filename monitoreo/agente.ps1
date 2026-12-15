@@ -1,0 +1,181 @@
+# Agente de monitoreo de TECNICO IT.
+# Una tarea programada lo ejecuta cada 15 minutos como SYSTEM. Junta el estado del equipo
+# (uso de CPU, RAM y discos, salud de los discos, bateria, antivirus, cortes de luz...)
+# y lo manda a Firestore. Solo envia datos: no recibe ordenes ni permite controlar la PC.
+#
+#   agente.ps1           junta los datos y los envia
+#   agente.ps1 -Prueba   los muestra en pantalla sin enviarlos
+param([switch]$Prueba)
+
+$ErrorActionPreference = 'Stop'
+$VERSION = '1.0'
+$carpeta = if ($env:TIT_CARPETA) { $env:TIT_CARPETA } else { Join-Path $env:ProgramData 'TecnicoIT' }
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+function Intentar([scriptblock]$bloque, $siFalla = $null) {
+  try { & $bloque } catch { $siFalla }
+}
+function Redondear($n, $dec = 1) { if ($null -eq $n) { $null } else { [math]::Round([double]$n, $dec) } }
+function Gb($bytes) { Redondear ($bytes / 1GB) 1 }
+function Epoca([datetime]$f) { [int64]($f.ToUniversalTime() - [datetime]'1970-01-01').TotalSeconds }
+function Recortar($t, $max = 190) { if ($null -eq $t) { $null } else { $s = "$t".Trim(); if ($s.Length -gt $max) { $s.Substring(0, $max) } else { $s } } }
+
+# ---------------------------------------------------------------- datos
+$os = Get-CimInstance Win32_OperatingSystem
+$cs = Get-CimInstance Win32_ComputerSystem
+
+# CPU: uso total medido en 3 segundos con GetSystemTimes (no depende de los contadores
+# de rendimiento, que en algunas PC estan rotos y devuelven vacio).
+Add-Type -Namespace TecnicoIT -Name Cpu -MemberDefinition @'
+[DllImport("kernel32.dll")] public static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
+'@
+$i1 = 0L; $k1 = 0L; $u1 = 0L; $i2 = 0L; $k2 = 0L; $u2 = 0L
+[void][TecnicoIT.Cpu]::GetSystemTimes([ref]$i1, [ref]$k1, [ref]$u1)
+Start-Sleep -Seconds 3
+[void][TecnicoIT.Cpu]::GetSystemTimes([ref]$i2, [ref]$k2, [ref]$u2)
+$total = ($k2 - $k1) + ($u2 - $u1)  # el tiempo de kernel ya incluye el ocioso
+$cpu = if ($total -gt 0) { Redondear ((1 - ($i2 - $i1) / $total) * 100) 0 } else { $null }
+
+$ramTotal = [double]$os.TotalVisibleMemorySize * 1KB
+$ramLibre = [double]$os.FreePhysicalMemory * 1KB
+$ram = Redondear ((1 - $ramLibre / $ramTotal) * 100) 0
+
+$discos = @(Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | Where-Object { $_.Size -gt 0 } | ForEach-Object {
+  @{ u = $_.DeviceID; t = (Gb $_.Size); l = (Gb $_.FreeSpace) }
+})
+
+# Salud de los discos fisicos (SMART resumido por Windows).
+$mapaSalud = @{ '0' = 'Healthy'; '1' = 'Warning'; '2' = 'Unhealthy'; '5' = 'Unknown' }
+$mapaMedio = @{ '0' = ''; '3' = 'HDD'; '4' = 'SSD'; '5' = 'SCM' }
+$mapaBus = @{ '1' = 'SCSI'; '3' = 'ATA'; '7' = 'USB'; '8' = 'RAID'; '11' = 'SATA'; '12' = 'SD'; '17' = 'NVMe' }
+$fisicos = @(Intentar {
+  Get-PhysicalDisk | ForEach-Object {
+    $d = $_
+    $r = Intentar { $d | Get-StorageReliabilityCounter }
+    $salud = "$($d.HealthStatus)"; if ($mapaSalud.ContainsKey($salud)) { $salud = $mapaSalud[$salud] }
+    $medio = "$($d.MediaType)"; if ($mapaMedio.ContainsKey($medio)) { $medio = $mapaMedio[$medio] }
+    if ($medio -eq 'Unspecified') { $medio = '' }
+    $bus = "$($d.BusType)"; if ($mapaBus.ContainsKey($bus)) { $bus = $mapaBus[$bus] }
+    @{
+      n = (Recortar $d.FriendlyName 80); tipo = $medio; bus = $bus; gb = (Gb $d.Size); salud = $salud
+      temp = $(if ($r -and $r.Temperature -gt 0) { [int]$r.Temperature } else { $null })
+      desgaste = $(if ($r -and $null -ne $r.Wear) { [int]$r.Wear } else { $null })
+      horas = $(if ($r -and $r.PowerOnHours -gt 0) { [int]$r.PowerOnHours } else { $null })
+    }
+  }
+} @())
+
+# Temperatura de la placa: muchas placas no la informan; se descartan valores imposibles.
+$temp = Intentar {
+  $t = Get-CimInstance -Namespace root/wmi -ClassName MSAcpi_ThermalZoneTemperature |
+    ForEach-Object { $_.CurrentTemperature / 10 - 273.15 } | Measure-Object -Maximum
+  if ($t.Maximum -gt 15 -and $t.Maximum -lt 120) { Redondear $t.Maximum 0 } else { $null }
+}
+
+$bateria = Intentar {
+  $b = Get-CimInstance Win32_Battery | Select-Object -First 1
+  if (-not $b) { return $null }
+  $diseno = Intentar { (Get-CimInstance -Namespace root/wmi -ClassName BatteryStaticData | Select-Object -First 1).DesignedCapacity }
+  $llena = Intentar { (Get-CimInstance -Namespace root/wmi -ClassName BatteryFullChargedCapacity | Select-Object -First 1).FullChargedCapacity }
+  @{
+    carga = [int]$b.EstimatedChargeRemaining
+    enchufada = ($b.BatteryStatus -eq 2 -or $b.BatteryStatus -ge 6)
+    salud = $(if ($diseno -gt 0 -and $llena -gt 0) { [int][math]::Min(100, [math]::Round($llena / $diseno * 100)) } else { $null })
+  }
+}
+
+# Antivirus segun el Centro de seguridad de Windows.
+$antivirus = @(Intentar {
+  Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct | ForEach-Object {
+    @{ n = (Recortar $_.displayName 80); activo = (($_.productState -band 0x1000) -ne 0); alDia = (($_.productState -band 0x10) -eq 0) }
+  }
+} @())
+
+# Ultima actualizacion de Windows instalada (la fecha viene en formato de EE. UU.).
+$parche = Intentar {
+  $us = [Globalization.CultureInfo]::GetCultureInfo('en-US')
+  $fechas = Get-CimInstance Win32_QuickFixEngineering | ForEach-Object {
+    $f = [datetime]::MinValue
+    if ([datetime]::TryParse("$($_.InstalledOn)", $us, [Globalization.DateTimeStyles]::None, [ref]$f)) { $f }
+  }
+  $ultima = $fechas | Sort-Object -Descending | Select-Object -First 1
+  if ($ultima) { $ultima.ToString('yyyy-MM-dd') } else { $null }
+}
+
+function Contar($filtro, $max = 500) {
+  @(Get-WinEvent -FilterHashtable $filtro -MaxEvents $max -ErrorAction SilentlyContinue).Count
+}
+# Kernel-Power 41: se apago sin cerrar Windows (corte de luz, fuente, cuelgue).
+$cortes7d = Intentar { Contar @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-Kernel-Power'; Id = 41; StartTime = (Get-Date).AddDays(-7) } }
+# BugCheck 1001: pantallazo azul.
+$pantallazos30d = Intentar { Contar @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-WER-SystemErrorReporting'; Id = 1001; StartTime = (Get-Date).AddDays(-30) } }
+
+$ip = Intentar {
+  (Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway } | Select-Object -First 1).IPv4Address.IPAddress | Select-Object -First 1
+}
+$placa = Intentar { Get-CimInstance Win32_BaseBoard | Select-Object -First 1 }
+$generico = 'O\.?E\.?M|System Product Name|To Be Filled|Default string|^System manufacturer'
+$modelo = (@($cs.Manufacturer, $cs.Model) | Where-Object { $_ -and $_ -notmatch $generico }) -join ' '
+if (-not $modelo -and $placa) { $modelo = "Placa $($placa.Manufacturer) $($placa.Product)" }
+
+$estado = [ordered]@{
+  version = $VERSION
+  host = (Recortar $env:COMPUTERNAME)
+  usuario = (Recortar $cs.UserName)
+  so = (Recortar "$($os.Caption) ($($os.Version))")
+  modelo = (Recortar $modelo)
+  cpuNombre = (Recortar ((Get-CimInstance Win32_Processor | Select-Object -First 1).Name -replace '\s+', ' '))
+  gpu = @(Intentar { Get-CimInstance Win32_VideoController | ForEach-Object { Recortar $_.Name 80 } | Select-Object -First 4 } @())
+  ip = (Recortar $ip)
+  encendido = (Epoca $os.LastBootUpTime)
+  cpu = $cpu; ram = $ram; ramTotal = (Gb $ramTotal); temp = $temp
+  discos = $discos; fisicos = $fisicos; bateria = $bateria; antivirus = $antivirus
+  parche = $parche; cortes7d = $cortes7d; pantallazos30d = $pantallazos30d
+}
+$usoDisco = ($discos | ForEach-Object { if ($_.t -gt 0) { (1 - $_.l / $_.t) * 100 } } | Measure-Object -Maximum).Maximum
+$muestra = [ordered]@{ t = (Epoca (Get-Date)); c = $cpu; r = $ram; d = (Redondear $usoDisco 0); k = $temp }
+
+if ($Prueba) { $estado; ''; $muestra; return }
+
+# ---------------------------------------------------------------- envio a Firestore
+function Valor($v) {
+  if ($null -eq $v) { return @{ nullValue = $null } }
+  if ($v -is [bool]) { return @{ booleanValue = $v } }
+  if ($v -is [int] -or $v -is [int64] -or $v -is [uint32] -or $v -is [uint64]) { return @{ integerValue = "$v" } }
+  if ($v -is [double] -or $v -is [single] -or $v -is [decimal]) { return @{ doubleValue = [double]$v } }
+  if ($v -is [string]) { return @{ stringValue = $v } }
+  if ($v -is [Collections.IDictionary]) { return @{ mapValue = @{ fields = (Campos $v) } } }
+  if ($v -is [Collections.IEnumerable]) { return @{ arrayValue = @{ values = @($v | ForEach-Object { Valor $_ }) } } }
+  return @{ stringValue = "$v" }
+}
+function Campos($mapa) { $f = @{}; foreach ($k in $mapa.Keys) { $f[$k] = Valor $mapa[$k] }; $f }
+
+$cfg = Get-Content (Join-Path $carpeta 'config.json') -Raw | ConvertFrom-Json
+$base = "projects/$($cfg.proyecto)/databases/(default)/documents"
+$doc = "$base/monitoreo/$($cfg.codigo)"
+$dia = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
+$estado.clave = $cfg.clave
+$cuerpo = @{
+  writes = @(
+    @{ update = @{ name = $doc; fields = (Campos $estado) }
+       updateTransforms = @(@{ fieldPath = 'visto'; setToServerValue = 'REQUEST_TIME' }) },
+    @{ update = @{ name = "$doc/dias/$dia"; fields = @{ clave = (Valor $cfg.clave) } }
+       updateMask = @{ fieldPaths = @('clave') }
+       updateTransforms = @(@{ fieldPath = 'm'; appendMissingElements = @{ values = @(Valor $muestra) } }) }
+  )
+} | ConvertTo-Json -Depth 30 -Compress
+
+$url = if ($cfg.url) { $cfg.url } else { 'https://firestore.googleapis.com/v1' }
+$registro = Join-Path $carpeta 'ultimo.txt'
+try {
+  $bytes = [Text.Encoding]::UTF8.GetBytes($cuerpo)
+  Invoke-RestMethod -Method Post -Uri "$url/$($base):commit?key=$($cfg.apiKey)" -ContentType 'application/json; charset=utf-8' -Body $bytes -UseBasicParsing -TimeoutSec 30 | Out-Null
+  "$(Get-Date -Format s) OK" | Set-Content $registro
+  exit 0
+} catch {
+  $detalle = $_.Exception.Message
+  if ($_.Exception.Response) { $detalle = "HTTP $([int]$_.Exception.Response.StatusCode) $detalle" }
+  "$(Get-Date -Format s) ERROR $detalle" | Set-Content $registro
+  Write-Output "ERROR $detalle"
+  exit 1
+}

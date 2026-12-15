@@ -47,5 +47,45 @@ service cloud.firestore {
     match /clientes/{id} { allow read, write: if esDueno(); }
     match /equipos/{id} { allow read, write: if esDueno(); }
     match /componentes/{id} { allow read, write: if esDueno(); }
+
+    // Monitoreo: el agente de cada PC escribe sin cuenta, pero solo si manda la clave
+    // que el dueño generó para ese equipo en agentes/{codigo}. Solo el dueño lee.
+    function claveDe(id) { return get(/databases/$(database)/documents/agentes/$(id)).data.clave; }
+    function corto(v) { return v == null || (v is string && v.size() <= 200); }
+    function porcentaje(v) { return v == null || (v is number && v >= 0 && v <= 100); }
+    function cantidad(v) { return v == null || (v is number && v >= 0 && v < 1000000000000); }
+    function lista(v, max) { return v == null || (v is list && v.size() <= max); }
+
+    function estadoValido(id) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['clave', 'visto', 'version', 'host', 'usuario', 'so', 'modelo', 'cpuNombre', 'gpu', 'ip',
+                               'encendido', 'cpu', 'ram', 'ramTotal', 'temp', 'discos', 'fisicos', 'bateria', 'antivirus',
+                               'parche', 'cortes7d', 'pantallazos30d'])
+        && d.clave is string && d.clave == claveDe(id)
+        && d.visto == request.time
+        && corto(d.version) && corto(d.host) && corto(d.usuario) && corto(d.so) && corto(d.modelo)
+        && corto(d.cpuNombre) && corto(d.ip) && corto(d.parche)
+        && porcentaje(d.cpu) && porcentaje(d.ram)
+        && cantidad(d.encendido) && cantidad(d.ramTotal) && cantidad(d.cortes7d) && cantidad(d.pantallazos30d)
+        && (d.temp == null || (d.temp is number && d.temp > -50 && d.temp < 200))
+        && lista(d.gpu, 8) && lista(d.discos, 26) && lista(d.fisicos, 16) && lista(d.antivirus, 8)
+        && (d.bateria == null || d.bateria is map);
+    }
+
+    match /agentes/{id} { allow read, write: if esDueno(); }
+
+    match /monitoreo/{id} {
+      allow read, delete: if esDueno();
+      allow create, update: if estadoValido(id);
+
+      // Una muestra cada 15 minutos, un documento por día (fecha UTC).
+      match /dias/{dia} {
+        allow read, delete: if esDueno();
+        allow create, update: if dia.matches('20[0-9]{2}-[0-9]{2}-[0-9]{2}')
+          && request.resource.data.keys().hasOnly(['clave', 'm'])
+          && request.resource.data.clave == claveDe(id)
+          && request.resource.data.m is list && request.resource.data.m.size() <= 300;
+      }
+    }
   }
 }

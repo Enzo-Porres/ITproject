@@ -1,0 +1,43 @@
+/* Agregados del monitoreo sobre ../admin/estilo.css y ../inventario/estilo.css */
+#contenido { padding-bottom: 60px; }
+.estado { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+.estado::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--texto-2); }
+.estado.on { color: #7DF2C6; }
+.estado.on::before { background: #2BD99A; }
+.estado.off { color: var(--texto-2); }
+.metricas { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--texto-2); }
+.metricas b { color: var(--texto); }
+.marcas { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.barras { display: grid; gap: 14px; }
+.barra { display: grid; gap: 5px; }
+.barra .linea span { color: var(--texto-2); }
+.pista { height: 10px; border-radius: 5px; background: var(--sup-2); overflow: hidden; }
+.pista i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--cian); }
+.pista i.alerta { background: #FFD66B; }
+.pista i.mal { background: var(--error); }
+
+.avisos { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.avisos li { display: flex; gap: 10px; align-items: baseline; }
+.avisos li::before { flex: none; font-weight: 700; }
+.avisos .mal::before { content: "✕"; color: var(--error); }
+.avisos .alerta::before { content: "!"; color: #FFD66B; }
+
+.grafico { position: relative; }
+.grafico svg { display: block; width: 100%; height: auto; overflow: visible; font: 12px "Barlow", system-ui, sans-serif; }
+.grafico .rejilla { stroke: var(--linea); stroke-width: 1; }
+.grafico .eje { fill: var(--texto-2); }
+.grafico .serie { fill: none; stroke: var(--cian); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.grafico .guia { stroke: var(--texto-2); stroke-width: 1; }
+.grafico .punto { fill: var(--cian); stroke: var(--sup-1); stroke-width: 2; }
+.grafico .tip { position: absolute; top: 0; padding: 4px 9px; border-radius: 5px; background: #fff; color: var(--fondo); font-size: 14px; font-weight: 600; white-space: nowrap; pointer-events: none; transform: translateX(-50%); }
+.resumen { color: var(--texto-2); font-size: 15px; }
+
+.discos { display: grid; gap: 16px; }
+.disco { display: grid; gap: 4px; }
+.disco + .disco { padding-top: 16px; border-top: 1px solid var(--linea); }
+.datos-agente { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.datos-agente div { display: grid; }
+.clave { font: 600 20px/1.4 ui-monospace, Consolas, monospace; letter-spacing: .05em; color: var(--cian); white-space: nowrap; }
+.comando { display: block; padding: 12px 14px; border-radius: 6px; background: var(--fondo); border: 1.5px solid var(--linea); font: 14px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
+.pasos { display: grid; gap: 10px; padding-left: 22px; margin: 0; }

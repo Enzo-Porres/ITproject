@@ -41,12 +41,12 @@ function almacenDemo() {
   const ahora = Date.now();
   const s = (ms) => Math.round(ms / 1000);
   // 24 horas de muestras: encendida de día, apagada de noche.
-  const historia = (base, ruido, hasta) => {
+  const historia = (base, ruido, hasta, gpu) => {
     const m = [];
     for (let t = ahora - 24 * 3600000; t <= hasta; t += CADA_MIN * 60000) {
       const h = new Date(t).getHours();
       if (h < 7 || h > 22) continue;
-      m.push({ t: s(t), c: Math.round(Math.max(1, Math.min(100, base + Math.sin(t / 2e6) * ruido + Math.random() * ruido))), r: Math.round(48 + Math.sin(t / 5e6) * 12), d: 71, k: null });
+      m.push({ t: s(t), c: Math.round(Math.max(1, Math.min(100, base + Math.sin(t / 2e6) * ruido + Math.random() * ruido))), r: Math.round(48 + Math.sin(t / 5e6) * 12), d: 71, k: null, g: gpu ? Math.round(Math.max(0, Math.sin(t / 3e6) * 70)) : null, v: gpu ? Math.round(40 + Math.max(0, Math.sin(t / 3e6) * 30)) : null });
     }
     return m;
   };
@@ -61,7 +61,7 @@ function almacenDemo() {
     monitoreo: [
       { id: 'PCG7K2', visto: ahora - 4 * 60000, version: '1.0', host: 'PC-GAMER', usuario: 'PC-GAMER\\Juan', so: 'Microsoft Windows 11 Home (10.0.26100)',
         modelo: 'Placa ASUS TUF GAMING B550M-PLUS', cpuNombre: 'AMD Ryzen 5 5600 6-Core Processor', gpu: ['NVIDIA GeForce RTX 3060'], ip: '192.168.1.34',
-        encendido: s(ahora - 3.2 * 3600000), cpu: 23, ram: 61, ramTotal: 15.9, temp: 52,
+        encendido: s(ahora - 3.2 * 3600000), cpu: 23, ram: 61, ramTotal: 15.9, temp: null, gpuUso: 64, gpuTemp: 71,
         discos: [{ u: 'C:', t: 465.1, l: 182.4 }, { u: 'D:', t: 931.5, l: 64.2 }],
         fisicos: [{ n: 'Samsung SSD 980 500GB', tipo: 'SSD', bus: 'NVMe', gb: 465.8, salud: 'Healthy', temp: 41, desgaste: 3, horas: 2810 },
           { n: 'WDC WD10EZEX-08WN4A0', tipo: 'HDD', bus: 'SATA', gb: 931.5, salud: 'Warning', temp: 38, desgaste: null, horas: 31200 }],
@@ -69,14 +69,14 @@ function almacenDemo() {
         cortes7d: 2, pantallazos30d: 0 },
       { id: 'OF3M9Q', visto: ahora - 19 * 3600000, version: '1.0', host: 'RECEPCION', usuario: 'RECEPCION\\Oficina', so: 'Microsoft Windows 10 Pro (10.0.19045)',
         modelo: 'Dell Inc. OptiPlex 3070', cpuNombre: 'Intel(R) Core(TM) i3-9100 CPU @ 3.60GHz', gpu: ['Intel(R) UHD Graphics 630'], ip: '192.168.0.20',
-        encendido: s(ahora - 28 * 3600000), cpu: 8, ram: 74, ramTotal: 7.8, temp: null,
+        encendido: s(ahora - 28 * 3600000), cpu: 8, ram: 74, ramTotal: 7.8, temp: 46, gpuUso: 2, gpuTemp: null,
         discos: [{ u: 'C:', t: 237.9, l: 11.6 }],
         fisicos: [{ n: 'KINGSTON SA400S37240G', tipo: 'SSD', bus: 'SATA', gb: 223.6, salud: 'Healthy', temp: 33, desgaste: 74, horas: 19400 }],
         bateria: null, antivirus: [{ n: 'Windows Defender', activo: false, alDia: false }], parche: new Date(ahora - 95 * 86400000).toLocaleDateString('sv'),
         cortes7d: 0, pantallazos30d: 1 }
     ]
   };
-  const dias = { PCG7K2: historia(18, 14, ahora), OF3M9Q: historia(6, 6, ahora - 19 * 3600000) };
+  const dias = { PCG7K2: historia(18, 14, ahora, true), OF3M9Q: historia(6, 6, ahora - 19 * 3600000) };
   const oyentes = {};
   const avisar = (col) => oyentes[col]?.(datos[col].map((x) => ({ ...x })));
   return {
@@ -155,8 +155,10 @@ function avisos(m) {
     else if (f.desgaste >= 70) a.push(['alerta', `${f.n}: desgaste del ${f.desgaste} %`]);
     if (f.temp >= 60) a.push(['alerta', `${f.n}: temperatura alta (${f.temp} °C)`]);
   }
-  if (m.temp >= 85) a.push(['mal', `Temperatura de la placa muy alta: ${m.temp} °C`]);
-  else if (m.temp >= 75) a.push(['alerta', `Temperatura de la placa alta: ${m.temp} °C`]);
+  if (m.temp >= 85) a.push(['mal', `Temperatura del sistema muy alta: ${m.temp} °C`]);
+  else if (m.temp >= 75) a.push(['alerta', `Temperatura del sistema alta: ${m.temp} °C`]);
+  if (m.gpuTemp >= 90) a.push(['mal', `Placa de video muy caliente: ${m.gpuTemp} °C`]);
+  else if (m.gpuTemp >= 82) a.push(['alerta', `Placa de video caliente: ${m.gpuTemp} °C`]);
   const av = m.antivirus ?? [];
   if (!av.length) a.push(['mal', 'No se detectó ningún antivirus']);
   else if (!av.some((x) => x.activo)) a.push(['mal', `Antivirus desactivado (${av.map((x) => x.n).join(', ')})`]);
@@ -229,7 +231,7 @@ function tarjeta(a) {
     <div class="linea"><b>${escapar(nombreEquipo(a.id))}</b><span class="codigo">${a.id}</span></div>
     <span class="suave">${escapar(completo(cliente(e?.cliente)) || (e ? 'Sin cliente' : 'No está en el inventario'))}</span>
     ${verEstado(m)}
-    ${m ? `<div class="metricas"><span>CPU <b>${m.cpu ?? '–'} %</b></span><span>RAM <b>${m.ram ?? '–'} %</b></span>${disco != null ? `<span>Disco <b>${disco} %</b></span>` : ''}${m.temp != null ? `<span>Temp. <b>${m.temp} °C</b></span>` : ''}</div>` : ''}
+    ${m ? `<div class="metricas"><span>CPU <b>${m.cpu ?? '–'} %</b></span><span>RAM <b>${m.ram ?? '–'} %</b></span>${disco != null ? `<span>Disco <b>${disco} %</b></span>` : ''}${m.gpuUso != null ? `<span>GPU <b>${m.gpuUso} %${m.gpuTemp != null ? ` · ${m.gpuTemp} °C` : ''}</b></span>` : ''}${m.temp != null ? `<span>Temp. <b>${m.temp} °C</b></span>` : ''}</div>` : ''}
     ${marcas(avisos(m))}</a>`;
 }
 
@@ -306,7 +308,8 @@ function grafico(muestras, clave, titulo, unidad, max) {
 }
 const graficos = (m) => m === null ? '<p class="suave">Cargando las últimas 24 horas…</p>'
   : !m.length ? '<p class="vacio">Sin reportes en las últimas 24 horas.</p>'
-  : grafico(m, 'c', 'Uso de CPU', '%', 100) + grafico(m, 'r', 'Uso de memoria RAM', '%', 100) + grafico(m, 'k', 'Temperatura de la placa', '°C', 100);
+  : grafico(m, 'c', 'Uso de CPU', '%', 100) + grafico(m, 'r', 'Uso de memoria RAM', '%', 100) + grafico(m, 'g', 'Uso de la placa de video (GPU)', '%', 100)
+  + grafico(m, 'v', 'Temperatura de la GPU', '°C', 100) + grafico(m, 'k', 'Temperatura del sistema (ACPI)', '°C', 100);
 
 function activarGraficos() {
   for (const g of document.querySelectorAll('.grafico')) {
@@ -369,7 +372,9 @@ function verEquipo(codigo) {
     ${m.cpu != null ? barra('CPU', m.cpu, `${m.cpu} %`, 90, 101) : ''}
     ${m.ram != null ? barra('Memoria RAM', m.ram, `${m.ram} % de ${num(m.ramTotal)} GB`, 90, 101) : ''}
     ${(m.discos ?? []).map((d) => barra(`Disco ${escapar(d.u)}`, usoDisco(d), `quedan ${num(d.l)} de ${num(d.t)} GB`)).join('')}
-    ${m.temp != null ? barra('Temperatura de la placa', m.temp, `${m.temp} °C`, 75, 85) : ''}
+    ${m.gpuUso != null ? barra('Placa de video (GPU)', m.gpuUso, `${m.gpuUso} %`, 101, 101) : ''}
+    ${m.gpuTemp != null ? barra('Temperatura de la GPU', m.gpuTemp, `${m.gpuTemp} °C`, 82, 90) : ''}
+    ${m.temp != null ? barra('Temperatura del sistema', m.temp, `${m.temp} °C (sensor ACPI)`, 75, 85) : ''}
     ${bat ? barra('Batería', bat.carga, `${bat.carga} %${bat.enchufada ? ' · enchufada' : ''}`, 101, 101) : ''}
   </div></section>
   <div id="graficos" class="lista">${graficos(historial.codigo === codigo ? historial.muestras : null)}</div>

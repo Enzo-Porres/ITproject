@@ -8,7 +8,7 @@
 param([switch]$Prueba)
 
 $ErrorActionPreference = 'Stop'
-$VERSION = '1.0'
+$VERSION = '1.1'
 $carpeta = if ($env:TIT_CARPETA) { $env:TIT_CARPETA } else { Join-Path $env:ProgramData 'TecnicoIT' }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
@@ -26,15 +26,50 @@ $cs = Get-CimInstance Win32_ComputerSystem
 
 # CPU: uso total medido en 3 segundos con GetSystemTimes (no depende de los contadores
 # de rendimiento, que en algunas PC estan rotos y devuelven vacio).
-Add-Type -Namespace TecnicoIT -Name Cpu -MemberDefinition @'
+Add-Type -Namespace TecnicoIT -Name Nativo -MemberDefinition @'
 [DllImport("kernel32.dll")] public static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
+
+// Temperatura de la placa de video: la misma fuente que usa el Administrador de tareas
+// (D3DKMT_ADAPTER_PERFDATA, Windows 10 2004 o posterior con un driver WDDM 2.5+).
+[StructLayout(LayoutKind.Sequential)] public struct Enum2 { public uint Cantidad; public IntPtr Adaptadores; }
+[StructLayout(LayoutKind.Sequential)] public struct Consulta { public uint Adaptador; public int Tipo; public IntPtr Datos; public uint Tamano; }
+[DllImport("gdi32.dll")] static extern int D3DKMTEnumAdapters2(ref Enum2 e);
+[DllImport("gdi32.dll")] static extern int D3DKMTQueryAdapterInfo(ref Consulta q);
+public static int TemperaturaGpu() {
+  var e = new Enum2();
+  if (D3DKMTEnumAdapters2(ref e) != 0 || e.Cantidad == 0) return -1;
+  e.Adaptadores = Marshal.AllocHGlobal(20 * (int)e.Cantidad);  // D3DKMT_ADAPTERINFO: 20 bytes
+  IntPtr datos = Marshal.AllocHGlobal(64);                      // D3DKMT_ADAPTER_PERFDATA: 64 bytes
+  int max = -1;
+  try {
+    if (D3DKMTEnumAdapters2(ref e) != 0) return -1;
+    for (int i = 0; i < e.Cantidad; i++) {
+      for (int k = 0; k < 64; k++) Marshal.WriteByte(datos, k, 0);
+      var q = new Consulta { Adaptador = (uint)Marshal.ReadInt32(e.Adaptadores, i * 20), Tipo = 62, Datos = datos, Tamano = 64 };
+      if (D3DKMTQueryAdapterInfo(ref q) == 0) max = Math.Max(max, Marshal.ReadInt32(datos, 56));  // decimas de grado
+    }
+  } finally { Marshal.FreeHGlobal(e.Adaptadores); Marshal.FreeHGlobal(datos); }
+  return max;
+}
 '@
 $i1 = 0L; $k1 = 0L; $u1 = 0L; $i2 = 0L; $k2 = 0L; $u2 = 0L
-[void][TecnicoIT.Cpu]::GetSystemTimes([ref]$i1, [ref]$k1, [ref]$u1)
+[void][TecnicoIT.Nativo]::GetSystemTimes([ref]$i1, [ref]$k1, [ref]$u1)
 Start-Sleep -Seconds 3
-[void][TecnicoIT.Cpu]::GetSystemTimes([ref]$i2, [ref]$k2, [ref]$u2)
+[void][TecnicoIT.Nativo]::GetSystemTimes([ref]$i2, [ref]$k2, [ref]$u2)
 $total = ($k2 - $k1) + ($u2 - $u1)  # el tiempo de kernel ya incluye el ocioso
 $cpu = if ($total -gt 0) { Redondear ((1 - ($i2 - $i1) / $total) * 100) 0 } else { $null }
+
+# GPU: uso como lo muestra el Administrador de tareas (el motor mas ocupado de cada placa).
+$gpuUso = Intentar {
+  $muestras = (Get-Counter '\GPU Engine(*)\Utilization Percentage' -ErrorAction Stop).CounterSamples
+  $max = ($muestras | Group-Object { $_.InstanceName -replace '^pid_\d+_', '' -replace '_eng_\d+', '' } |
+    ForEach-Object { ($_.Group | Measure-Object CookedValue -Sum).Sum } | Measure-Object -Maximum).Maximum
+  if ($null -ne $max) { Redondear ([math]::Min(100, $max)) 0 } else { $null }
+}
+$gpuTemp = Intentar {
+  $t = [TecnicoIT.Nativo]::TemperaturaGpu()
+  if ($t -gt 0 -and $t -lt 1500) { Redondear ($t / 10) 0 } else { $null }
+}
 
 $ramTotal = [double]$os.TotalVisibleMemorySize * 1KB
 $ramLibre = [double]$os.FreePhysicalMemory * 1KB
@@ -65,7 +100,8 @@ $fisicos = @(Intentar {
   }
 } @())
 
-# Temperatura de la placa: muchas placas no la informan; se descartan valores imposibles.
+# Temperatura del sistema por ACPI: en notebooks suele ser la del procesador; muchas placas
+# de escritorio no la informan o dan un valor fijo; se descartan valores imposibles.
 $temp = Intentar {
   $t = Get-CimInstance -Namespace root/wmi -ClassName MSAcpi_ThermalZoneTemperature |
     ForEach-Object { $_.CurrentTemperature / 10 - 273.15 } | Measure-Object -Maximum
@@ -128,12 +164,12 @@ $estado = [ordered]@{
   gpu = @(Intentar { Get-CimInstance Win32_VideoController | ForEach-Object { Recortar $_.Name 80 } | Select-Object -First 4 } @())
   ip = (Recortar $ip)
   encendido = (Epoca $os.LastBootUpTime)
-  cpu = $cpu; ram = $ram; ramTotal = (Gb $ramTotal); temp = $temp
+  cpu = $cpu; ram = $ram; ramTotal = (Gb $ramTotal); temp = $temp; gpuUso = $gpuUso; gpuTemp = $gpuTemp
   discos = $discos; fisicos = $fisicos; bateria = $bateria; antivirus = $antivirus
   parche = $parche; cortes7d = $cortes7d; pantallazos30d = $pantallazos30d
 }
 $usoDisco = ($discos | ForEach-Object { if ($_.t -gt 0) { (1 - $_.l / $_.t) * 100 } } | Measure-Object -Maximum).Maximum
-$muestra = [ordered]@{ t = (Epoca (Get-Date)); c = $cpu; r = $ram; d = (Redondear $usoDisco 0); k = $temp }
+$muestra = [ordered]@{ t = (Epoca (Get-Date)); c = $cpu; r = $ram; d = (Redondear $usoDisco 0); k = $temp; g = $gpuUso; v = $gpuTemp }
 
 if ($Prueba) { $estado; ''; $muestra; return }
 

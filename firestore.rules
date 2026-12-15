@@ -59,7 +59,7 @@ service cloud.firestore {
     function estadoValido(id) {
       let d = request.resource.data;
       return d.keys().hasOnly(['clave', 'visto', 'version', 'host', 'usuario', 'so', 'modelo', 'cpuNombre', 'gpu', 'ip',
-                               'encendido', 'cpu', 'ram', 'ramTotal', 'temp', 'discos', 'fisicos', 'bateria', 'antivirus',
+                               'encendido', 'cpu', 'ram', 'ramTotal', 'temp', 'gpuUso', 'gpuTemp', 'discos', 'fisicos', 'bateria', 'antivirus',
                                'parche', 'cortes7d', 'pantallazos30d'])
         && d.clave is string && d.clave == claveDe(id)
         && d.visto == request.time
@@ -68,6 +68,7 @@ service cloud.firestore {
         && porcentaje(d.cpu) && porcentaje(d.ram)
         && cantidad(d.encendido) && cantidad(d.ramTotal) && cantidad(d.cortes7d) && cantidad(d.pantallazos30d)
         && (d.temp == null || (d.temp is number && d.temp > -50 && d.temp < 200))
+        && porcentaje(d.gpuUso) && (d.gpuTemp == null || (d.gpuTemp is number && d.gpuTemp > -50 && d.gpuTemp < 200))
         && lista(d.gpu, 8) && lista(d.discos, 26) && lista(d.fisicos, 16) && lista(d.antivirus, 8)
         && (d.bateria == null || d.bateria is map);
     }

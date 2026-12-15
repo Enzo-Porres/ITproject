@@ -39,5 +39,10 @@ service cloud.firestore {
       allow create: if pedidoValido();
       allow read, update, delete: if esDueno();
     }
+
+    // Inventario de equipos de clientes: solo el dueño.
+    match /clientes/{id} { allow read, write: if esDueno(); }
+    match /equipos/{id} { allow read, write: if esDueno(); }
+    match /componentes/{id} { allow read, write: if esDueno(); }
   }
 }

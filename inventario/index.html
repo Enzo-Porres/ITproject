@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es-PY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TÉCNICO IT: inventario</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#050D16">
+  <meta name="apple-mobile-web-app-title" content="Inventario IT">
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="apple-touch-icon" href="../admin/icono-180.png">
+  <link rel="icon" href="../admin/icono-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Chakra+Petch:wght@600;700&display=swap">
+  <link rel="stylesheet" href="../admin/estilo.css">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-equipos" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-componentes" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/></symbol>
+    <symbol id="i-clientes" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.500 8-6.500s8 2.500 8 6.500"/></symbol>
+    <symbol id="i-etiquetas" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1"/></symbol>
+  </svg>
+
+  <!-- Ingreso: las mismas cuentas que la app del dueño -->
+  <main class="ingreso" id="ingreso" hidden>
+    <img src="../admin/icono-180.png" width="84" height="84" alt="">
+    <h1>Inventario de TÉCNICO IT</h1>
+    <form id="form-ingreso">
+      <div class="campo"><label for="correo">Correo</label><input id="correo" type="email" autocomplete="username" required></div>
+      <div class="campo"><label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="current-password" required></div>
+      <p class="error" id="error-ingreso" role="alert"></p>
+      <button class="btn principal" type="submit">Ingresar</button>
+      <button class="enlace" id="olvide" type="button">Olvidé mi contraseña</button>
+    </form>
+  </main>
+
+  <p class="cargando" id="cargando" role="status">Cargando…</p>
+
+  <div id="app" hidden>
+    <header class="cabecera">
+      <h1 id="titulo-seccion">Equipos</h1>
+      <a href="../admin/" id="ir-pedidos">Pedidos</a>
+      <button class="enlace" id="salir" type="button">Salir</button>
+    </header>
+    <p class="aviso-demo" id="aviso-demo" hidden><b>Modo de prueba.</b> Los datos son ejemplos y se borran al recargar.</p>
+    <main id="contenido"></main>
+    <nav class="pestanas" id="pestanas" aria-label="Secciones">
+      <button type="button" data-seccion="equipos"><svg aria-hidden="true"><use href="#i-equipos"/></svg>Equipos</button>
+      <button type="button" data-seccion="componentes"><svg aria-hidden="true"><use href="#i-componentes"/></svg>Componentes</button>
+      <button type="button" data-seccion="clientes"><svg aria-hidden="true"><use href="#i-clientes"/></svg>Clientes</button>
+      <button type="button" data-seccion="etiquetas"><svg aria-hidden="true"><use href="#i-etiquetas"/></svg>Etiquetas</button>
+    </nav>
+  </div>
+
+  <!-- Lo único que sale al imprimir -->
+  <div id="impresion" aria-hidden="true"></div>
+
+  <dialog id="dialogo" aria-labelledby="dialogo-texto">
+    <p id="dialogo-texto"></p>
+    <form method="dialog"><button class="btn" value="no">Volver</button><button class="btn peligro" value="si" id="dialogo-si"></button></form>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous" defer></script>
+  <script src="../datos.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

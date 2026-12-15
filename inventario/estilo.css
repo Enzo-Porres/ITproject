@@ -1,0 +1,42 @@
+/* Agregados del inventario sobre ../admin/estilo.css */
+a.btn { text-decoration: none; }
+.buscar input { width: 100%; min-height: 52px; padding: 11px 14px; background: var(--fondo); border: 1.5px solid var(--control); border-radius: 6px; }
+.lista { display: grid; gap: 12px; }
+a.tarjeta { gap: 4px; color: inherit; text-decoration: none; border: 1.5px solid transparent; }
+a.tarjeta:hover { border-color: var(--control); }
+.linea { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; }
+.linea b { overflow-wrap: anywhere; }
+.codigo { font: 600 15px/1.4 ui-monospace, Consolas, monospace; letter-spacing: .06em; color: var(--cian); white-space: nowrap; }
+.volver { display: inline-flex; align-items: center; min-height: 44px; justify-self: start; }
+.marca { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 14px; font-weight: 600; background: #0E3350; color: var(--texto-2); }
+.marca.ok { background: #0B4A3A; color: #7DF2C6; }
+.marca.alerta { background: #5A4300; color: #FFD66B; }
+.marca.mal { background: #5A1A26; color: var(--error); }
+.filtros.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.historial { display: grid; gap: 6px; padding-left: 20px; margin: 0; color: var(--texto-2); }
+.mover { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.mover .campo { flex: 1 1 220px; }
+.nuevo-cliente { display: grid; gap: 18px; padding: 16px; border: 1.5px dashed var(--linea); border-radius: 8px; }
+
+/* Etiquetas: medidas reales en milímetros, en pantalla y en papel */
+.hoja { display: flex; flex-wrap: wrap; gap: 2mm; padding: 4mm; background: #fff; border-radius: 6px; overflow: auto; }
+#impresion { display: none; }
+.etiqueta { display: flex; align-items: center; gap: 1.6mm; padding: 1.4mm; background: #fff; color: #000; outline: .25mm dashed #9AA; outline-offset: -.1mm; overflow: hidden; break-inside: avoid; font-family: "Barlow", Arial, sans-serif; }
+.etiqueta .qr { flex: none; height: 100%; aspect-ratio: 1; }
+.etiqueta svg { display: block; width: 100%; height: 100%; }
+.etiqueta .texto { display: grid; min-width: 0; line-height: 1.12; }
+.etiqueta b { font: 700 var(--f1) "Chakra Petch", Arial, sans-serif; }
+.etiqueta code { font: 700 var(--f2) ui-monospace, Consolas, monospace; letter-spacing: .04em; }
+.etiqueta span { font-size: var(--f3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.etiqueta .desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
+.t-c { width: 38mm; height: 19mm; --f1: 5.5pt; --f2: 9pt; --f3: 5pt; }
+.t-m { width: 50mm; height: 25mm; --f1: 7pt; --f2: 12pt; --f3: 6.5pt; }
+.t-g { width: 64mm; height: 32mm; --f1: 9pt; --f2: 15pt; --f3: 8pt; }
+
+@media print {
+  @page { size: A4; margin: 8mm; }
+  html, body { background: #fff !important; }
+  body > :not(#impresion) { display: none !important; }
+  #impresion { display: flex; flex-wrap: wrap; gap: 2mm; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

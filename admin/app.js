@@ -621,6 +621,8 @@ function recibirPedidos(lista) {
   if (seccion === 'pedidos') pintar();
 }
 
+if (esDemo) $('#ir-inventario').href = '../inventario/?demo';
+
 try {
   almacen = esDemo ? almacenDemo() : await almacenFirebase();
   almacen.observarSesion((usuario) => {
